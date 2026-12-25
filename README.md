@@ -68,8 +68,7 @@ npm pack apps/client/dist/publish
 ## Tests
 
 ```bash
-pnpm --filter @legopie/core test
-pnpm --filter @legopie/providers test
+pnpm test
 pnpm typecheck
 ```
 
