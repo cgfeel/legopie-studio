@@ -1,0 +1,37 @@
+{
+  "name": "@legopie/studio",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Legopie Studio local client",
+  "bin": {
+    "legopie": "./bin/legopie.js"
+  },
+  "files": [
+    "bin",
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build && node scripts/prepare-publish.mjs",
+    "start": "next start",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "@legopie/core": "workspace:*",
+    "@legopie/providers": "workspace:*",
+    "tar": "^8.2.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^5.9.3"
+  }
+}
