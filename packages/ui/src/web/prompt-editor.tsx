@@ -116,8 +116,6 @@ const editor = tv({
       "pointer-events-auto relative flex w-full max-w-[820px] items-stretch justify-center",
     dockBar:
       "min-w-0 flex-1 overflow-hidden rounded-[22px] border border-white/[0.1] bg-[radial-gradient(120%_140%_at_50%_0%,rgba(228,182,92,0.08),transparent_42%),linear-gradient(180deg,rgba(13,28,23,0.97),rgba(7,17,14,0.99))] shadow-[0_24px_70px_-28px_rgba(0,0,0,0.95)] backdrop-blur-xl",
-    dockBody: "p-1.5 sm:p-2",
-    dockPromptRow: "flex w-full items-center gap-1.5 sm:gap-2",
     dockCollapse:
       "flex size-7 shrink-0 items-center justify-center rounded-[8px] text-white/45 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
     dockCounter:
@@ -149,12 +147,56 @@ const dockRailReveal = tv({
   defaultVariants: { expanded: false },
 })
 
-const dockPrompt = tv({
-  base: "flex-1 overflow-y-auto px-2 py-3 transition-[min-height,max-height] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
+const dockPanel = tv({
+  base: "transition-[min-height] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
   variants: {
     expanded: {
-      true: "max-h-40 min-h-28",
-      false: "max-h-28 min-h-11",
+      true: "min-h-[200px]",
+      false: "min-h-0",
+    },
+  },
+  defaultVariants: { expanded: false },
+})
+
+const dockBody = tv({
+  base: "flex flex-col transition-[padding] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
+  variants: {
+    expanded: {
+      true: "px-3 pt-4 pb-2.5",
+      false: "p-1.5 sm:p-2",
+    },
+  },
+  defaultVariants: { expanded: false },
+})
+
+const dockRow = tv({
+  base: "flex w-full",
+  variants: {
+    expanded: {
+      true: "items-start gap-2",
+      false: "items-center gap-1.5 sm:gap-2",
+    },
+  },
+  defaultVariants: { expanded: false },
+})
+
+const dockAdd = tv({
+  base: "transition-[width,height] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
+  variants: {
+    expanded: {
+      true: "size-[60px]",
+      false: "size-11",
+    },
+  },
+  defaultVariants: { expanded: false },
+})
+
+const dockPrompt = tv({
+  base: "flex-1 overflow-y-auto transition-[min-height,max-height,padding] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
+  variants: {
+    expanded: {
+      true: "max-h-40 min-h-[53px] p-0",
+      false: "max-h-28 min-h-11 px-2 py-3",
     },
   },
   defaultVariants: { expanded: false },
@@ -501,7 +543,10 @@ export function PromptEditor({
                   />
                 </div>
                 <form
-                  className={styles.dockBar()}
+                  className={cn(
+                    styles.dockBar(),
+                    dockPanel({ expanded: dockExpanded })
+                  )}
                   onSubmit={handleSubmit}
                   aria-label="Docked prompt composer"
                   onClick={handleDockClick}
@@ -531,11 +576,14 @@ export function PromptEditor({
                     </div>
                   </div>
 
-                  <div className={styles.dockBody()}>
-                    <div className={styles.dockPromptRow()}>
+                  <div className={dockBody({ expanded: dockExpanded })}>
+                    <div className={dockRow({ expanded: dockExpanded })}>
                       <button
                         type="button"
-                        className={cn(styles.addMedia(), "size-11")}
+                        className={cn(
+                          styles.addMedia(),
+                          dockAdd({ expanded: dockExpanded })
+                        )}
                         aria-label="Add reference media"
                         title="Add reference media"
                         onClick={() =>
@@ -545,38 +593,79 @@ export function PromptEditor({
                         <Plus className="size-5" aria-hidden="true" />
                       </button>
 
-                      <label className="sr-only" htmlFor={dockPromptId}>
-                        Prompt
-                      </label>
-                      <Textarea
-                        ref={dockPromptRef}
-                        id={dockPromptId}
-                        rows={1}
-                        value={prompt}
-                        maxLength={PROMPT_LIMIT}
-                        placeholder={PLACEHOLDERS[mode]}
-                        className={cn(
-                          styles.prompt(),
-                          dockPrompt({ expanded: dockExpanded })
-                        )}
-                        onFocus={() => setDockExpanded(true)}
-                        onChange={(event) => {
-                          setPrompt(event.target.value)
-                          setNotice(null)
-                        }}
-                      />
-                      <span className={styles.dockCounter()} aria-hidden="true">
-                        {prompt.length}
-                      </span>
-                      <Button
-                        type="submit"
-                        size="icon-sm"
-                        className="rounded-full disabled:bg-white/10 disabled:text-white/35 disabled:opacity-100"
-                        aria-label="Generate"
-                        disabled={!prompt.trim()}
-                      >
-                        <ArrowUp aria-hidden="true" />
-                      </Button>
+                      <div className={styles.inputColumn()}>
+                        <label className="sr-only" htmlFor={dockPromptId}>
+                          Prompt
+                        </label>
+                        <Textarea
+                          ref={dockPromptRef}
+                          id={dockPromptId}
+                          rows={1}
+                          value={prompt}
+                          maxLength={PROMPT_LIMIT}
+                          placeholder={PLACEHOLDERS[mode]}
+                          className={cn(
+                            styles.prompt(),
+                            dockPrompt({ expanded: dockExpanded })
+                          )}
+                          onFocus={() => setDockExpanded(true)}
+                          onChange={(event) => {
+                            setPrompt(event.target.value)
+                            setNotice(null)
+                          }}
+                        />
+                        <div
+                          className={dockReveal({
+                            expanded: dockExpanded,
+                          })}
+                        >
+                          <div
+                            className="min-h-0 overflow-hidden"
+                            inert={!dockExpanded}
+                          >
+                            <div className={styles.promptMeta()}>
+                              <span
+                                className={styles.counter()}
+                                aria-live="polite"
+                              >
+                                {prompt.length}/{PROMPT_LIMIT}
+                              </span>
+                              <button
+                                type="button"
+                                className={styles.reset()}
+                                aria-label="Clear prompt"
+                                title="Clear prompt"
+                                onClick={() => setPrompt("")}
+                              >
+                                <RotateCcw
+                                  className="size-3.5"
+                                  aria-hidden="true"
+                                />
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {dockExpanded ? null : (
+                        <>
+                          <span
+                            className={styles.dockCounter()}
+                            aria-hidden="true"
+                          >
+                            {prompt.length}
+                          </span>
+                          <Button
+                            type="submit"
+                            size="icon-sm"
+                            className="rounded-full disabled:bg-white/10 disabled:text-white/35 disabled:opacity-100"
+                            aria-label="Generate"
+                            disabled={!prompt.trim()}
+                          >
+                            <ArrowUp aria-hidden="true" />
+                          </Button>
+                        </>
+                      )}
                     </div>
 
                     <div className={dockReveal({ expanded: dockExpanded })}>
@@ -601,6 +690,17 @@ export function PromptEditor({
                               {settings}
                             </span>
                           </div>
+                          {dockExpanded ? (
+                            <Button
+                              type="submit"
+                              size="icon-sm"
+                              className="rounded-full disabled:bg-white/10 disabled:text-white/35 disabled:opacity-100"
+                              aria-label="Generate"
+                              disabled={!prompt.trim()}
+                            >
+                              <ArrowUp aria-hidden="true" />
+                            </Button>
+                          ) : null}
                         </div>
                       </div>
                     </div>
