@@ -87,7 +87,7 @@ const editor = tv({
     root: "mx-auto w-full max-w-[820px]",
     layout: "flex w-full flex-col gap-1.5 sm:min-h-[200px] sm:flex-row",
     railSlot: "relative w-full shrink-0 sm:w-[53px]",
-    rail: "group/rail relative flex w-full shrink-0 flex-row items-center justify-center gap-1.5 overflow-hidden rounded-[22px] border border-white/[0.08] bg-[radial-gradient(120%_120%_at_50%_0%,rgba(228,182,92,0.06),transparent_45%),linear-gradient(180deg,rgba(13,28,23,0.97),rgba(7,17,14,0.98))] p-1.5 shadow-[0_24px_64px_rgba(0,0,0,0.4)] backdrop-blur-xl transition-[width] duration-[120ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none sm:absolute sm:right-0 sm:bottom-0 sm:z-10 sm:h-full sm:max-h-[200px] sm:w-[53px] sm:flex-col sm:rounded-[24px] sm:hover:w-[122px] sm:has-[:focus-visible]:w-[122px]",
+    rail: "group/rail relative flex w-full shrink-0 flex-row items-center justify-center gap-1.5 overflow-hidden rounded-[22px] border border-white/[0.08] bg-[radial-gradient(120%_120%_at_50%_0%,rgba(228,182,92,0.06),transparent_45%),linear-gradient(180deg,rgba(13,28,23,0.97),rgba(7,17,14,0.98))] p-1 shadow-[0_24px_64px_rgba(0,0,0,0.4)] backdrop-blur-xl transition-[width] duration-[120ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none sm:absolute sm:right-0 sm:bottom-0 sm:z-10 sm:h-full sm:max-h-[200px] sm:w-[53px] sm:flex-col sm:rounded-[24px] sm:hover:w-[122px] sm:has-[:focus-visible]:w-[122px]",
     panel:
       "min-w-0 flex-1 overflow-hidden rounded-[24px] border border-white/[0.08] bg-[radial-gradient(130%_120%_at_50%_0%,rgba(228,182,92,0.07),transparent_45%),linear-gradient(180deg,rgba(13,28,23,0.96),rgba(7,17,14,0.98))] shadow-[0_36px_90px_-52px_rgba(0,0,0,0.95)] backdrop-blur-xl",
     header: "flex h-12 items-center gap-1 border-b border-white/[0.06] px-3",
@@ -204,7 +204,7 @@ const dockPrompt = tv({
 })
 
 const railButton = tv({
-  base: "flex size-[42px] shrink-0 items-center justify-center rounded-[14px] transition-[color,background-color,width] duration-[120ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-25 motion-reduce:transition-none sm:group-hover/rail:w-full sm:group-hover/rail:justify-start sm:group-has-[:focus-visible]/rail:w-full sm:group-has-[:focus-visible]/rail:justify-start",
+  base: "flex size-[42px] shrink-0 items-center justify-center rounded-[14px] px-3 transition-[color,background-color,width] duration-[120ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-25 motion-reduce:transition-none sm:group-hover/rail:w-full sm:group-hover/rail:justify-start sm:group-has-[:focus-visible]/rail:w-full sm:group-has-[:focus-visible]/rail:justify-start",
   variants: {
     active: {
       true: "bg-foreground text-background shadow-sm",
