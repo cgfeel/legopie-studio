@@ -328,6 +328,7 @@ export function PromptEditor({
   const rootRef = useRef<HTMLFormElement>(null)
   const dockRef = useRef<HTMLDivElement>(null)
   const dockPromptRef = useRef<HTMLTextAreaElement>(null)
+  const dockedRef = useRef(false)
   const styles = editor()
   const [docked, setDocked] = useState(false)
   const [dockExpanded, setDockExpanded] = useState(false)
@@ -337,21 +338,52 @@ export function PromptEditor({
   const [notice, setNotice] = useState<string | null>(null)
 
   useEffect(() => {
-    const node = rootRef.current
-    if (!node || typeof IntersectionObserver === "undefined") return
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0]
-        if (!entry) return
-        const nextDocked =
-          !entry.isIntersecting && entry.boundingClientRect.bottom <= 0
-        setDocked(nextDocked)
-        if (!nextDocked) setDockExpanded(false)
-      },
-      { threshold: 0 }
-    )
-    observer.observe(node)
-    return () => observer.disconnect()
+    const form = rootRef.current
+    if (!form) return
+    const editorForm: HTMLFormElement = form
+    let frame: number | null = null
+
+    function updateDocked(node: HTMLFormElement) {
+      const rect = node.getBoundingClientRect()
+      const atBottom =
+        window.scrollY + window.innerHeight >=
+        document.documentElement.scrollHeight - 1
+      const partiallyOut = rect.top < 0
+      // Short pages cannot always scroll the editor fully out. Once the page
+      // bottoms out and the editor has started leaving, keep the dock available.
+      // Once shown, keep it until the editor's top edge returns so viewport
+      // resizes, such as opening DevTools, cannot dismiss it.
+      const nextDocked = dockedRef.current
+        ? partiallyOut
+        : rect.bottom <= 0 || (atBottom && partiallyOut)
+      dockedRef.current = nextDocked
+      setDocked(nextDocked)
+      if (!nextDocked) setDockExpanded(false)
+    }
+
+    function scheduleDockedUpdate() {
+      if (frame !== null) return
+      frame = requestAnimationFrame(() => {
+        frame = null
+        updateDocked(editorForm)
+      })
+    }
+
+    updateDocked(editorForm)
+    scheduleDockedUpdate()
+    window.addEventListener("scroll", scheduleDockedUpdate, { passive: true })
+    window.addEventListener("resize", scheduleDockedUpdate)
+    const resizeObserver = new ResizeObserver(scheduleDockedUpdate)
+    resizeObserver.observe(editorForm)
+    const documentObserver = new ResizeObserver(scheduleDockedUpdate)
+    documentObserver.observe(document.documentElement)
+    return () => {
+      if (frame !== null) cancelAnimationFrame(frame)
+      window.removeEventListener("scroll", scheduleDockedUpdate)
+      window.removeEventListener("resize", scheduleDockedUpdate)
+      resizeObserver.disconnect()
+      documentObserver.disconnect()
+    }
   }, [])
 
   useEffect(() => {
