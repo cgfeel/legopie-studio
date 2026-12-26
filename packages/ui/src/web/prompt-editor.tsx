@@ -85,8 +85,9 @@ const IMAGE_SETTINGS = "1024 × 1024 · 1"
 const editor = tv({
   slots: {
     root: "mx-auto w-full max-w-[820px]",
-    layout: "flex w-full flex-col gap-1.5 sm:flex-row",
-    rail: "flex shrink-0 flex-row items-center gap-1.5 rounded-[22px] border border-white/[0.08] bg-white/[0.025] p-1.5 sm:w-[53px] sm:flex-col sm:self-stretch sm:rounded-[24px]",
+    layout: "flex w-full flex-col gap-1.5 sm:min-h-[200px] sm:flex-row",
+    railSlot: "relative w-full shrink-0 sm:w-[53px]",
+    rail: "group/rail relative flex w-full shrink-0 flex-row items-center justify-center gap-1.5 overflow-hidden rounded-[22px] border border-white/[0.08] bg-white/[0.025] p-1.5 transition-[width] duration-[120ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none sm:absolute sm:right-0 sm:bottom-0 sm:z-10 sm:h-full sm:max-h-[200px] sm:w-[53px] sm:flex-col sm:rounded-[24px] sm:hover:w-[122px] sm:has-[:focus-visible]:w-[122px]",
     panel:
       "min-w-0 flex-1 overflow-hidden rounded-[24px] border border-white/[0.08] bg-[radial-gradient(130%_120%_at_50%_0%,rgba(228,182,92,0.07),transparent_45%),linear-gradient(180deg,rgba(13,28,23,0.96),rgba(7,17,14,0.98))] shadow-[0_36px_90px_-52px_rgba(0,0,0,0.95)] backdrop-blur-xl",
     header: "flex h-12 items-center gap-1 border-b border-white/[0.06] px-3",
@@ -137,11 +138,11 @@ const dockReveal = tv({
 })
 
 const dockRailReveal = tv({
-  base: "relative hidden shrink-0 overflow-hidden opacity-0 transition-[width,margin-right,opacity] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none sm:block",
+  base: "relative hidden shrink-0 opacity-0 transition-[opacity] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none sm:mr-1.5 sm:block sm:w-[53px]",
   variants: {
     expanded: {
-      true: "sm:mr-1.5 sm:w-[53px] sm:opacity-100",
-      false: "sm:mr-0 sm:w-0",
+      true: "opacity-100",
+      false: "pointer-events-none opacity-0",
     },
   },
   defaultVariants: { expanded: false },
@@ -203,7 +204,7 @@ const dockPrompt = tv({
 })
 
 const railButton = tv({
-  base: "flex size-[42px] shrink-0 items-center justify-center rounded-[14px] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-25",
+  base: "flex size-[42px] shrink-0 items-center justify-center rounded-[14px] transition-[color,background-color,width] duration-[120ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-25 motion-reduce:transition-none sm:group-hover/rail:w-full sm:group-hover/rail:justify-start sm:group-has-[:focus-visible]/rail:w-full sm:group-has-[:focus-visible]/rail:justify-start",
   variants: {
     active: {
       true: "bg-foreground text-background shadow-sm",
@@ -224,15 +225,14 @@ const modeTab = tv({
   defaultVariants: { active: false },
 })
 
-interface MediaKindRailProps {
+interface MediaKindButtonsProps {
   kind: PromptEditorKind
-  className?: string
   onSelect: (kind: PromptEditorKind) => void
 }
 
-function MediaKindRail({ kind, className, onSelect }: MediaKindRailProps) {
+function MediaKindButtons({ kind, onSelect }: MediaKindButtonsProps) {
   return (
-    <div className={className} role="group" aria-label="Media type">
+    <>
       {KINDS.map((option) => {
         const Icon = option.icon
         const active = option.id === kind
@@ -250,10 +250,16 @@ function MediaKindRail({ kind, className, onSelect }: MediaKindRailProps) {
             onClick={() => onSelect(option.id as PromptEditorKind)}
           >
             <Icon className="size-4" aria-hidden="true" />
+            <span
+              aria-hidden="true"
+              className="hidden w-0 shrink-0 overflow-hidden text-sm whitespace-nowrap opacity-0 motion-reduce:transition-none sm:inline-block sm:transition-[opacity,margin] sm:duration-[120ms] sm:group-hover/rail:ml-2.5 sm:group-hover/rail:w-auto sm:group-hover/rail:opacity-100 sm:group-has-[:focus-visible]/rail:ml-2.5 sm:group-has-[:focus-visible]/rail:w-auto sm:group-has-[:focus-visible]/rail:opacity-100"
+            >
+              {option.label}
+            </span>
           </button>
         )
       })}
-    </div>
+    </>
   )
 }
 
@@ -452,11 +458,16 @@ export function PromptEditor({
         inert={docked}
       >
         <div className={styles.layout()}>
-          <MediaKindRail
-            className={styles.rail()}
-            kind={kind}
-            onSelect={selectKind}
-          />
+          <div
+            className={styles.railSlot()}
+            role="group"
+            aria-label="Media type"
+            data-slot="prompt-editor-rail"
+          >
+            <div className={styles.rail()}>
+              <MediaKindButtons kind={kind} onSelect={selectKind} />
+            </div>
+          </div>
 
           <div className={styles.panel()}>
             <div className={styles.header()}>
@@ -469,7 +480,12 @@ export function PromptEditor({
             </div>
 
             <div className={styles.body()}>
-              <div className={styles.promptRow()}>
+              <div
+                className={styles.promptRow()}
+                role="group"
+                aria-label="Prompt"
+                data-slot="prompt-editor-prompt"
+              >
                 <button
                   type="button"
                   className={styles.addMedia()}
@@ -523,7 +539,12 @@ export function PromptEditor({
                 </div>
               </div>
 
-              <div className={styles.toolbar()}>
+              <div
+                className={styles.toolbar()}
+                role="group"
+                aria-label="Generation settings"
+                data-slot="prompt-editor-toolbar"
+              >
                 <div className={styles.toolbarMeta()}>
                   <span className={styles.model()}>
                     <span
@@ -573,13 +594,14 @@ export function PromptEditor({
               <div className={styles.dockShell()}>
                 <div
                   className={dockRailReveal({ expanded: dockExpanded })}
+                  role="group"
+                  aria-label="Media type"
+                  data-slot="prompt-editor-rail"
                   inert={!dockExpanded}
                 >
-                  <MediaKindRail
-                    className={cn(styles.rail(), "absolute inset-y-0 right-0")}
-                    kind={kind}
-                    onSelect={selectKind}
-                  />
+                  <div className={styles.rail()}>
+                    <MediaKindButtons kind={kind} onSelect={selectKind} />
+                  </div>
                 </div>
                 <form
                   className={cn(
@@ -616,7 +638,12 @@ export function PromptEditor({
                   </div>
 
                   <div className={dockBody({ expanded: dockExpanded })}>
-                    <div className={dockRow({ expanded: dockExpanded })}>
+                    <div
+                      className={dockRow({ expanded: dockExpanded })}
+                      role="group"
+                      aria-label="Prompt"
+                      data-slot="prompt-editor-prompt"
+                    >
                       <button
                         type="button"
                         className={cn(
@@ -712,7 +739,12 @@ export function PromptEditor({
                         className="min-h-0 overflow-hidden"
                         inert={!dockExpanded}
                       >
-                        <div className={styles.toolbar()}>
+                        <div
+                          className={styles.toolbar()}
+                          role="group"
+                          aria-label="Generation settings"
+                          data-slot="prompt-editor-toolbar"
+                        >
                           <div className={styles.toolbarMeta()}>
                             <span className={styles.model()}>
                               <span
