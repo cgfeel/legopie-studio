@@ -5,7 +5,7 @@ storage behavior.
 
 ## Commands
 
-Use Node 24 (see `.nvmrc`) and pnpm 11.22.0.
+Use Node 24 (see `.nvmrc`), pnpm 11.22.0, and the workspace-root TypeScript 7 toolchain. Shared build tools (tsup, TypeScript, Vitest, Biome) live at the root; do not duplicate them in workspace packages unless a package is being made independently publishable.
 
 - `pnpm install`
 - `pnpm typecheck`

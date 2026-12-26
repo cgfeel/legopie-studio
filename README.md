@@ -33,6 +33,7 @@ filesystems; Windows release hardening needs a flat runtime without symlinks.
 
 - Node.js **24 or later**
 - pnpm **11.22.0** (pinned through `packageManager`)
+- TypeScript **7** for typechecking; package declarations are emitted by `tsc`, while `tsup` bundles JavaScript
 
 Node.js 24 LTS is the current target for local development, CI, and Vercel. Use the
 version in `.nvmrc` (`nvm use`) when switching between projects.
