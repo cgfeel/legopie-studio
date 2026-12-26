@@ -11,15 +11,22 @@
     "build": "pnpm -r --if-present run build",
     "typecheck": "pnpm --filter @legopie/core build && pnpm --filter @legopie/providers build && pnpm -r --if-present run typecheck",
     "test": "pnpm --filter @legopie/core build && pnpm -r --if-present run test",
-    "lint": "biome check .",
-    "format": "biome format --write .",
+    "lint": "pnpm -r --if-present lint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "client:dev": "pnpm --filter @legopie/studio dev"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.12",
+    "@legopie/eslint-config": "workspace:*",
+    "@legopie/typescript-config": "workspace:*",
     "@types/node": "^24.19.5",
+    "eslint": "^9.39.5",
+    "prettier": "^3.10.3",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "prettier-plugin-tailwind-variants": "^0.2.1",
     "tsup": "^9.0.0",
-    "typescript": "^7.1.2",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "typescript7": "npm:typescript@^7.1.2",
     "vitest": "^5.1.2"
   }
 }

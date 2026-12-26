@@ -15,6 +15,10 @@ connect a shared gateway; the studio and its media stay on your machine.
 - **`@legopie/providers`** — AI SDK provider setup for:
   - `alibaba/qwen-image-3.0` (custom AI SDK image model adapter)
   - `alibaba/wan3.0-video-prime` (AI SDK Alibaba video provider)
+- **`@legopie/ui`** — shared shadcn/Tailwind component package for the local client and
+  future apps.
+- **`@legopie/eslint-config`** and **`@legopie/typescript-config`** — shared lint and
+  TypeScript configuration packages.
 
 The npx payload is self-contained: it carries a prebuilt Next standalone app and runs
 without the workspace. The npm package is not published yet; the intended command is:
@@ -33,7 +37,13 @@ filesystems; Windows release hardening needs a flat runtime without symlinks.
 
 - Node.js **24 or later**
 - pnpm **11.22.0** (pinned through `packageManager`)
-- TypeScript **7** for typechecking; package declarations are emitted by `tsc`, while `tsup` bundles JavaScript
+- TypeScript **7** for typechecking; package declarations are emitted by `tsc`, while
+  `tsup` bundles JavaScript
+- ESLint **9** and Prettier **3** for linting and formatting
+
+TypeScript 7 is run alongside the TypeScript 6 compiler API because `typescript-eslint`
+still requires that API. `typescript7` provides the native `tsc` binary; the
+`typescript` package resolves to the compatibility API used by ESLint and build tools.
 
 Node.js 24 LTS is the current target for local development, CI, and Vercel. Use the
 version in `.nvmrc` (`nvm use`) when switching between projects.
@@ -81,11 +91,13 @@ To inspect the actual tarball npx will receive:
 npm pack apps/client/dist/publish
 ```
 
-## Tests
+## Checks
 
 ```bash
-pnpm test
+pnpm lint
+pnpm format:check
 pnpm typecheck
+pnpm test
 ```
 
 ## Model ids
@@ -106,6 +118,10 @@ direct providers for now.
   migrations and for cloud deployments.
 - Generation costs are recorded per task; the studio does not provide a wallet or
   charge users.
+
+UI components live in the shared [packages/ui](packages/ui) package. Add shadcn
+baseline components through the CLI; put Legopie-specific compositions under
+`packages/ui/src/web/`. See [AGENTS.md](AGENTS.md) for the component ownership rules.
 
 See [docs/architecture.md](docs/architecture.md) for the service boundaries and the
 longer-term decisions. `AGENTS.md` contains the working rules for automated

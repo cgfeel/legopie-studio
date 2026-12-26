@@ -1,7 +1,7 @@
-import { alibabaModels } from "@legopie/providers/catalog";
+import { alibabaModels } from "@legopie/providers/catalog"
 
-const imageModel = alibabaModels.find((model) => model.kind === "image");
-const videoModel = alibabaModels.find((model) => model.kind === "video");
+const imageModel = alibabaModels.find((model) => model.kind === "image")
+const videoModel = alibabaModels.find((model) => model.kind === "video")
 
 const frames = [
   {
@@ -46,7 +46,7 @@ const frames = [
     model: "images + motion",
     meta: "One desk",
   },
-];
+]
 
 export default function HomePage() {
   return (
@@ -79,8 +79,8 @@ export default function HomePage() {
             <em>The keys are yours.</em>
           </h1>
           <p className="lede">
-            Generate images and video through the providers you choose — direct, or
-            through a gateway you run yourself.
+            Generate images and video through the providers you choose — direct,
+            or through a gateway you run yourself.
           </p>
 
           <div className="command">
@@ -139,5 +139,5 @@ export default function HomePage() {
         <span>Image, motion, and the keys that make them.</span>
       </footer>
     </main>
-  );
+  )
 }

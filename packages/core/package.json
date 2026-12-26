@@ -15,6 +15,11 @@
   "scripts": {
     "build": "tsup src/index.ts --format esm --sourcemap --clean && tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@legopie/eslint-config": "workspace:*",
+    "@legopie/typescript-config": "workspace:*"
   }
 }

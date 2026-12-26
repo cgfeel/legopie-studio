@@ -1,0 +1,4 @@
+{
+  "extends": "@legopie/typescript-config/base.json",
+  "files": []
+}

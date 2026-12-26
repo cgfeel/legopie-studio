@@ -5,15 +5,45 @@ storage behavior.
 
 ## Commands
 
-Use Node 24 (see `.nvmrc`), pnpm 11.22.0, and the workspace-root TypeScript 7 toolchain. Shared build tools (tsup, TypeScript, Vitest, Biome) live at the root; do not duplicate them in workspace packages unless a package is being made independently publishable.
+Use Node 24 (see `.nvmrc`) and pnpm 11.22.0. Shared build tools live at the workspace root: `tsup`, Vitest, ESLint, Prettier, and the TypeScript compilers. Do not duplicate them in workspace packages unless a package is being made independently publishable.
+
+TypeScript 7 is installed side by side with the TypeScript 6 compiler API because
+`typescript-eslint` still requires that API:
+
+- `typescript7` is the native TypeScript 7 compiler and provides the `tsc` binary.
+- `typescript` resolves to `@typescript/typescript6`, so ESLint and other tools can
+  import the compiler API without changing the `tsc` version.
 
 - `pnpm install`
 - `pnpm typecheck`
 - `pnpm test`
+- `pnpm lint` — ESLint across workspace packages
+- `pnpm format` / `pnpm format:check` — Prettier with the Tailwind and tailwind-variants plugins
 - `pnpm build` — builds workspace packages, then the client standalone payload
 - `node apps/client/bin/legopie.js web` — run the built local client
 
 Use `pnpm --filter <package> ...` for a single package.
+
+## UI architecture
+
+- `packages/ui` is the shared shadcn/Tailwind v4 component package. The Next client and
+  future apps consume it through `@legopie/ui/components/*`, `@legopie/ui/lib/utils`, and
+  `@legopie/ui/web/*`.
+- `packages/ui/src/components/` is the shadcn baseline. Add or regenerate components with
+  the shadcn CLI; do not hand-edit that directory. Do not copy component files from other
+  projects. Use `pnpm --filter @legopie/ui exec shadcn add <component>`.
+- Legopie-specific compositions, extensions, and business-facing wrappers belong in
+  `packages/ui/src/web/`. Use `cn` from `src/lib/utils.ts` for class merging and `tv`
+  from `tailwind-variants` for variant recipes.
+- Follow the component conventions carried over from the reference project: use a named
+  `interface` for props; use `FC<PropsWithChildren<...>>` when the component takes
+  children; reference-type prop defaults belong in module constants, not in parameter
+  defaults; do not put comments inside `tv()` class arrays. Keep new code compliant; do
+  not rewrite existing code just to conform.
+- The Tailwind entry is `packages/ui/src/styles/globals.css`, imported by the client root
+  layout. The baseline component directory is excluded from Prettier so generated
+  shadcn output stays stable; custom UI code is formatted with the tailwind-variants
+  Prettier plugin.
 
 ## Core rules
 

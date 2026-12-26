@@ -4,5 +4,5 @@ export async function GET() {
     name: "legopie-studio",
     mode: process.env.LEGOPIE_PROFILE ?? "local",
     version: "0.0.0",
-  });
+  })
 }

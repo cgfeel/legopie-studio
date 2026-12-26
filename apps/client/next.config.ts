@@ -1,10 +1,10 @@
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import path from "node:path"
+import { fileURLToPath } from "node:url"
 
-import type { NextConfig } from "next";
+import type { NextConfig } from "next"
 
-const appRoot = path.dirname(fileURLToPath(import.meta.url));
-const workspaceRoot = path.resolve(appRoot, "../..");
+const appRoot = path.dirname(fileURLToPath(import.meta.url))
+const workspaceRoot = path.resolve(appRoot, "../..")
 
 const nextConfig: NextConfig = {
   output: "standalone",
@@ -12,9 +12,10 @@ const nextConfig: NextConfig = {
   // dependencies are included in the standalone payload.
   outputFileTracingRoot: workspaceRoot,
   reactStrictMode: true,
+  transpilePackages: ["@legopie/ui"],
   images: {
     unoptimized: true,
   },
-};
+}
 
-export default nextConfig;
+export default nextConfig

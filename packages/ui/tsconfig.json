@@ -1,0 +1,9 @@
+{
+  "extends": "@legopie/typescript-config/react-library.json",
+  "compilerOptions": {
+    "paths": {
+      "@legopie/ui/*": ["./src/*"]
+    }
+  },
+  "include": ["src"]
+}

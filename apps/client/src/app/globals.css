@@ -5,7 +5,7 @@
   --panel-light: #152620;
   --bone: #f2edde;
   --bone-dim: #c9c3b3;
-  --muted: #8d9e94;
+  --lp-muted: #8d9e94;
   --line: rgba(242, 237, 222, 0.14);
   --line-strong: rgba(242, 237, 222, 0.26);
   --ember: #ff6b3d;
@@ -13,9 +13,11 @@
   --mint: #8be0c3;
   --sky: #7bc4e8;
   --display:
-    "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, "Songti SC", serif;
+    "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino,
+    "Songti SC", serif;
   --sans:
-    "Avenir Next", Avenir, "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif;
+    "Avenir Next", Avenir, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+    sans-serif;
   --mono: "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
 }
 
@@ -30,8 +32,16 @@ html {
 body {
   margin: 0;
   background:
-    radial-gradient(circle at 78% 8%, rgba(228, 182, 92, 0.12), transparent 34%),
-    radial-gradient(circle at 12% 90%, rgba(139, 224, 195, 0.09), transparent 30%),
+    radial-gradient(
+      circle at 78% 8%,
+      rgba(228, 182, 92, 0.12),
+      transparent 34%
+    ),
+    radial-gradient(
+      circle at 12% 90%,
+      rgba(139, 224, 195, 0.09),
+      transparent 30%
+    ),
     var(--ink);
   color: var(--bone);
   font-family: var(--sans);
@@ -111,7 +121,7 @@ body {
 }
 
 .brand-sub {
-  color: var(--muted);
+  color: var(--lp-muted);
   font-family: var(--mono);
   font-size: 11px;
   letter-spacing: 0.12em;
@@ -122,7 +132,7 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: var(--muted);
+  color: var(--lp-muted);
   font-family: var(--mono);
   font-size: 10px;
   letter-spacing: 0.08em;
@@ -231,7 +241,7 @@ h1 em {
 }
 
 .command-note {
-  color: var(--muted);
+  color: var(--lp-muted);
   font-family: var(--mono);
   font-size: 10px;
   letter-spacing: 0.04em;
@@ -260,7 +270,7 @@ h1 em {
 }
 
 .signals dt {
-  color: var(--muted);
+  color: var(--lp-muted);
   font-family: var(--mono);
   font-size: 10px;
   letter-spacing: 0.12em;
@@ -283,7 +293,7 @@ h1 em {
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  color: var(--muted);
+  color: var(--lp-muted);
   font-family: var(--mono);
   font-size: 10px;
   letter-spacing: 0.1em;
@@ -417,7 +427,11 @@ h1 em {
 
 .frame--paper .frame-image {
   background:
-    repeating-linear-gradient(0deg, rgba(19, 35, 29, 0.2) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(
+      0deg,
+      rgba(19, 35, 29, 0.2) 0 1px,
+      transparent 1px 7px
+    ),
     linear-gradient(135deg, #d6cbb4, #8f907e 56%, #28352e);
 }
 
@@ -447,7 +461,11 @@ h1 em {
   inset: 0;
   pointer-events: none;
   content: "";
-  background: linear-gradient(180deg, transparent 48%, rgba(0, 0, 0, 0.55) 100%);
+  background: linear-gradient(
+    180deg,
+    transparent 48%,
+    rgba(0, 0, 0, 0.55) 100%
+  );
 }
 
 .frame-top,
@@ -499,7 +517,7 @@ h1 em {
   gap: 24px;
   padding: 18px 0 22px;
   border-top: 1px solid var(--line);
-  color: var(--muted);
+  color: var(--lp-muted);
   font-family: var(--mono);
   font-size: 10px;
   letter-spacing: 0.06em;

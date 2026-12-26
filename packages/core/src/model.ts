@@ -1,6 +1,6 @@
-export const mediaKinds = ["image", "video"] as const;
+export const mediaKinds = ["image", "video"] as const
 
-export type MediaKind = (typeof mediaKinds)[number];
+export type MediaKind = (typeof mediaKinds)[number]
 
 export type MediaOperation =
   | "image.text-to-image"
@@ -9,81 +9,81 @@ export type MediaOperation =
   | "video.text-to-video"
   | "video.image-to-video"
   | "video.reference-to-video"
-  | "video.edit";
+  | "video.edit"
 
 /**
  * Model ids follow Magpie's `{provider}/{model}` convention. The provider is
  * part of the id, so the same upstream model can be exposed by a direct
  * provider and by a gateway under two different ids.
  */
-export type ModelId = `${string}/${string}`;
+export type ModelId = `${string}/${string}`
 
 export interface ModelParameterOption {
-  value: string;
-  label: string;
+  value: string
+  label: string
 }
 
 export interface ModelParameter {
-  name: string;
-  label: string;
-  type: "string" | "number" | "boolean" | "enum";
-  required?: boolean;
-  default?: string | number | boolean;
-  options?: readonly ModelParameterOption[];
-  min?: number;
-  max?: number;
-  description?: string;
+  name: string
+  label: string
+  type: "string" | "number" | "boolean" | "enum"
+  required?: boolean
+  default?: string | number | boolean
+  options?: readonly ModelParameterOption[]
+  min?: number
+  max?: number
+  description?: string
 }
 
 export interface ModelInputs {
   images?: {
-    required?: boolean;
-    min?: number;
-    max: number;
-  };
+    required?: boolean
+    min?: number
+    max: number
+  }
   videos?: {
-    required?: boolean;
-    min?: number;
-    max: number;
-    maxTotalSeconds?: number;
-  };
+    required?: boolean
+    min?: number
+    max: number
+    maxTotalSeconds?: number
+  }
   audios?: {
-    required?: boolean;
-    max: number;
-  };
+    required?: boolean
+    max: number
+  }
 }
 
 export interface ModelDescriptor {
-  id: ModelId;
-  provider: string;
-  model: string;
-  displayName: string;
-  kind: MediaKind;
-  operations: readonly MediaOperation[];
-  parameters: readonly ModelParameter[];
-  inputs?: ModelInputs;
-  description?: string;
+  id: ModelId
+  provider: string
+  model: string
+  displayName: string
+  kind: MediaKind
+  operations: readonly MediaOperation[]
+  parameters: readonly ModelParameter[]
+  inputs?: ModelInputs
+  description?: string
 }
 
 export function makeModelId(provider: string, model: string): ModelId {
   if (provider.trim() === "" || provider.includes("/")) {
-    throw new Error(`Invalid provider name: ${provider}`);
+    throw new Error(`Invalid provider name: ${provider}`)
   }
   if (model.trim() === "" || model.includes("/")) {
-    throw new Error(`Invalid model name: ${model}`);
+    throw new Error(`Invalid model name: ${model}`)
   }
-  return `${provider}/${model}`;
+  return `${provider}/${model}`
 }
 
 export function parseModelId(id: string): { provider: string; model: string } {
-  const separator = id.indexOf("/");
+  const separator = id.indexOf("/")
   if (separator <= 0 || separator === id.length - 1) {
-    throw new Error(`Invalid model id: ${id}`);
+    throw new Error(`Invalid model id: ${id}`)
   }
-  const provider = id.slice(0, separator);
-  const model = id.slice(separator + 1);
+  const provider = id.slice(0, separator)
+  const model = id.slice(separator + 1)
   if (provider.includes("/") || model.includes("/")) {
-    throw new Error(`Invalid model id: ${id}`);
+    throw new Error(`Invalid model id: ${id}`)
   }
-  return { provider, model };
+  return { provider, model }
 }

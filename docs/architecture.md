@@ -24,6 +24,9 @@ apps/miniapp   Future thin client (planned)
 
 packages/core       Domain contracts: models, jobs, usage, cost
 packages/providers  Direct AI SDK providers and gateway provider adapter
+packages/ui         Shared shadcn/Tailwind components, styles, and hooks
+packages/eslint-config     Shared ESLint flat configs
+packages/typescript-config Shared TypeScript presets
 ```
 
 The provider registry is the central abstraction. A provider entry can be a direct
@@ -31,6 +34,19 @@ vendor provider or the shared gateway; both resolve to the same model/job interf
 The model id is `{provider}/{model}`, so the provider part is also the source label. A
 gateway provider must use its own provider name rather than reusing a direct vendor's
 identifier.
+
+## UI and tooling
+
+The UI layer is a shared shadcn/Tailwind package (`packages/ui`), consumed as source by
+apps through `transpilePackages`. The shadcn baseline lives in `packages/ui/src/components` and
+is managed through the shadcn CLI; Legopie-specific compositions live in
+`packages/ui/src/web`. The app imports the shared stylesheet from the root layout.
+
+ESLint and Prettier replace Biome. The shared ESLint flat configs and TypeScript presets
+are workspace packages, while the tool binaries and versions live at the workspace root.
+TypeScript 7 provides the native compiler (`typescript7`, `tsc`); the TypeScript 6 API
+compatibility package remains installed as `typescript` for tools that still require the
+compiler API, notably `typescript-eslint`.
 
 ## Provider and key model
 
@@ -130,7 +146,9 @@ from the provider response. The gateway will record usage against the gateway ke
 
 Implemented:
 
-- pnpm workspace, TypeScript, Biome, Vitest
+- pnpm workspace, TypeScript 7, ESLint, Prettier, Vitest
+- shared UI package with shadcn baseline components and Tailwind v4
+- shared ESLint and TypeScript configuration packages
 - `@legopie/core` contracts and model-id helpers
 - `@legopie/studio` launchable client shell and standalone npm payload preparation
   (including first-run runtime extraction)

@@ -1,5 +1,5 @@
 {
-  "extends": "../../tsconfig.base.json",
+  "extends": "@legopie/typescript-config/base.json",
   "compilerOptions": {
     "outDir": "dist",
     "rootDir": ".",

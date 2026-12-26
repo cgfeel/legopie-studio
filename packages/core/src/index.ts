@@ -1,2 +1,2 @@
-export * from "./job";
-export * from "./model";
+export * from "./job"
+export * from "./model"

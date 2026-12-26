@@ -1,0 +1,14 @@
+dist/
+node_modules/
+.next/
+.turbo/
+coverage/
+pnpm-lock.yaml
+.pnpm-store/
+.pnpm-cache/
+.npm-cache/
+.env
+.env.*
+!.env.example
+.legopie/
+packages/ui/src/components/
