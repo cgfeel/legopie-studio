@@ -5,6 +5,8 @@ storage behavior.
 
 ## Commands
 
+Use Node 24 (see `.nvmrc`) and pnpm 11.22.0.
+
 - `pnpm install`
 - `pnpm typecheck`
 - `pnpm test`

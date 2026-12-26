@@ -31,12 +31,11 @@ filesystems; Windows release hardening needs a flat runtime without symlinks.
 
 ## Requirements
 
-- Node.js **22 or later**
+- Node.js **24 or later**
 - pnpm **11.22.0** (pinned through `packageManager`)
 
-Production builds target Node.js 26 LTS (Vercel / CI). Node 24 and Node 26 official
-macOS binaries require macOS 13.5 or later; Node 22 remains supported for local
-development on older macOS versions.
+Node.js 24 LTS is the current target for local development, CI, and Vercel. Use the
+version in `.nvmrc` (`nvm use`) when switching between projects.
 
 ## Quick start
 
