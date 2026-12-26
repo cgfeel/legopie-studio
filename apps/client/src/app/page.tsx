@@ -1,3 +1,4 @@
+import { PromptEditor } from "@legopie/ui/web/prompt-editor"
 import { alibabaModels } from "@legopie/providers/catalog"
 
 const imageModel = alibabaModels.find((model) => model.kind === "image")
@@ -69,6 +70,65 @@ export default function HomePage() {
           <span>Foundation 0.0.0</span>
         </div>
       </header>
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-[82px] h-[680px] overflow-hidden"
+      >
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(228,182,92,0.16),transparent_52%),radial-gradient(ellipse_at_82%_36%,rgba(139,224,195,0.06),transparent_34%)]" />
+        <div
+          className="absolute inset-0 opacity-25"
+          style={{
+            backgroundImage:
+              "radial-gradient(circle, rgba(242,237,222,0.16) 1px, transparent 0)",
+            backgroundSize: "22px 22px",
+            maskImage:
+              "radial-gradient(ellipse at 50% 30%, black, transparent 72%)",
+            WebkitMaskImage:
+              "radial-gradient(ellipse at 50% 30%, black, transparent 72%)",
+          }}
+        />
+      </div>
+
+      <section
+        className="relative z-[2] flex flex-col items-center gap-6 pt-16 pb-14"
+        aria-labelledby="create-title"
+      >
+        <div className="flex w-full max-w-2xl flex-col items-center text-center">
+          <h2
+            id="create-title"
+            className="max-w-3xl font-heading text-4xl leading-[0.95] tracking-[-0.04em] text-foreground sm:text-5xl"
+          >
+            What do you want to <em className="text-primary italic">create</em>?
+          </h2>
+          <div
+            className="mt-5 inline-flex rounded-full border border-white/10 bg-white/[0.035] p-1 text-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
+            role="group"
+            aria-label="Workspace mode"
+          >
+            <button
+              type="button"
+              aria-pressed="true"
+              className="rounded-full bg-white/[0.08] px-4 py-1.5 text-foreground"
+            >
+              Generate
+            </button>
+            <button
+              type="button"
+              disabled
+              title="Canvas is coming later"
+              className="rounded-full px-4 py-1.5 text-white/35"
+            >
+              Canvas
+            </button>
+          </div>
+        </div>
+
+        <PromptEditor
+          imageModel={imageModel?.displayName ?? "Qwen-Image 3.0"}
+          videoModel={videoModel?.displayName ?? "Wan 3.0 Video Prime"}
+        />
+      </section>
 
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-copy">
