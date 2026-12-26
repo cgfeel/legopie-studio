@@ -23,8 +23,11 @@ Use `pnpm --filter <package> ...` for a single package.
 - Model ids are `{provider}/{model}`. A gateway provider needs its own provider name; do
   not add a second `connectionId` dimension to model ids.
 - Provider keys and gateway keys are different credentials. Never send either to a
-  browser. Only the gateway key belongs in a client configuration; provider keys belong
-  to the runtime/server.
+  browser. Both are managed through the configuration center; the local configuration
+  center persists them encrypted in local SQLite. Do not add provider keys, gateway
+  URLs, model selections, or other user-facing configuration to `.env`.
+- `.env` is only for process-level bootstrap (host, port, data directory, profile). The
+  database under the data directory is the local source of truth.
 - `@ai-sdk/alibaba` currently has no image model factory. `packages/providers` contains
   the custom Qwen-Image adapter; keep that adapter isolated and tested.
 - Local media defaults to the filesystem. Cloud targets require S3-compatible storage.

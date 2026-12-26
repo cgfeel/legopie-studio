@@ -50,6 +50,26 @@ A single provider connection can cover multiple models, for example one Alibaba 
 Qwen-Image and Wan video. The catalog maps models to providers; it does not require one
 key per model.
 
+## Configuration center
+
+The in-app configuration center is the source of truth for user-facing configuration:
+
+- provider connections (Alibaba key and region, later ByteDance/Kling keys);
+- gateway connections (URL and gateway key);
+- enabled models and default selections;
+- local storage and media preferences.
+
+For the local client these settings are persisted in the SQLite database under
+`LEGOPIE_DATA_DIR`; provider credentials are encrypted at rest. The local database is
+read directly on the next start. `.env` is not a provider-configuration mechanism: it
+carries only process bootstrap values such as host, port, profile, and data directory.
+The encryption key for the local credential store is generated locally when the store
+is initialized (with restrictive permissions), rather than being supplied as a user
+provider key. Cloud deployments will use their own secret management and database.
+
+The configuration center is not implemented yet; it is the next slice after the current
+launcher scaffold.
+
 ## Job execution
 
 Generation is always a server-side job, never a promise left running after an HTTP
@@ -119,7 +139,8 @@ Implemented:
 
 Next:
 
-1. Local job store, worker, and provider-key settings.
+1. Local SQLite configuration center with encrypted provider-key storage, plus the job
+   store and worker.
 2. Direct image/video submission through the local runtime.
 3. Pending docs verification for exact Wan 3.0 Video Prime capabilities.
 4. Shared gateway server and gateway provider.

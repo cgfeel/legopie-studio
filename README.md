@@ -37,18 +37,21 @@ filesystems; Windows release hardening needs a flat runtime without symlinks.
 Node.js 24 LTS is the current target for local development, CI, and Vercel. Use the
 version in `.nvmrc` (`nvm use`) when switching between projects.
 
-## Environment
+## Runtime bootstrap vs configuration center
 
-Copy the example and fill in the credentials you need:
+`.env` only holds process-level bootstrap values for the launcher. Provider keys,
+gateway connections, enabled models, and other user-facing settings belong to the
+in-app configuration center and are stored in the local SQLite database under
+`LEGOPIE_DATA_DIR`. They are not read from environment variables.
+
+Optional launcher overrides are documented in `.env.example`; you do not need to
+create `.env` for a normal local start.
 
 ```bash
-cp .env.example .env
+cp .env.example .env  # optional
 ```
 
-The `legopie web` launcher loads `.env` from its current working directory.
-Only the launcher variables (`LEGOPIE_PROFILE`, `LEGOPIE_HOST`,
-`LEGOPIE_PORT`) are consumed today; the data, provider-key, and gateway
-variables are staged for the next local-runtime slice. Never commit `.env`.
+Never commit `.env`.
 
 ## Quick start
 
@@ -94,7 +97,8 @@ direct providers for now.
 ## Boundaries
 
 - No local model inference. Every generation goes through an official provider API.
-- Provider keys are supplied by the user. The local client has no account system.
+- Provider keys are supplied by the user through the configuration center and stored
+  encrypted in the local database. The local client has no account system.
 - The shared gateway is optional and will be a separate TypeScript service using
   gateway keys. The web client will remain a separate multi-user deployment.
 - Media defaults to local storage; an S3-compatible bucket will be configurable for
