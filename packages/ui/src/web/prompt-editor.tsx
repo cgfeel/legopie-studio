@@ -1,11 +1,19 @@
 "use client"
 
-import { useEffect, useId, useRef, useState, type FormEvent } from "react"
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FormEvent,
+  type MouseEvent,
+} from "react"
 import { createPortal } from "react-dom"
 import {
   ArrowUp,
   AudioLines,
   Bot,
+  ChevronDown,
   Clapperboard,
   GalleryHorizontalEnd,
   ImageIcon,
@@ -104,13 +112,52 @@ const editor = tv({
     notice: "mt-2 text-center text-xs text-white/40",
     dockRoot:
       "pointer-events-none fixed inset-x-0 bottom-4 z-40 flex animate-in flex-col items-center gap-2 px-4 duration-200 ease-out fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none sm:bottom-6 sm:px-8",
+    dockShell:
+      "pointer-events-auto relative flex w-full max-w-[820px] items-stretch justify-center",
     dockBar:
-      "pointer-events-auto flex w-full max-w-[820px] items-center gap-1.5 rounded-[22px] border border-white/[0.1] bg-[radial-gradient(120%_140%_at_50%_0%,rgba(228,182,92,0.08),transparent_42%),linear-gradient(180deg,rgba(13,28,23,0.97),rgba(7,17,14,0.99))] p-1.5 shadow-[0_24px_70px_-28px_rgba(0,0,0,0.95)] backdrop-blur-xl sm:gap-2 sm:p-2",
+      "min-w-0 flex-1 overflow-hidden rounded-[22px] border border-white/[0.1] bg-[radial-gradient(120%_140%_at_50%_0%,rgba(228,182,92,0.08),transparent_42%),linear-gradient(180deg,rgba(13,28,23,0.97),rgba(7,17,14,0.99))] shadow-[0_24px_70px_-28px_rgba(0,0,0,0.95)] backdrop-blur-xl",
+    dockBody: "p-1.5 sm:p-2",
+    dockPromptRow: "flex w-full items-center gap-1.5 sm:gap-2",
+    dockCollapse:
+      "flex size-7 shrink-0 items-center justify-center rounded-[8px] text-white/45 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
     dockCounter:
       "hidden shrink-0 font-mono text-[11px] text-white/35 sm:inline",
     dockNotice:
       "rounded-full border border-white/[0.08] bg-[#0a1713]/95 px-3 py-1 text-xs text-white/55 shadow-[0_12px_30px_-18px_rgba(0,0,0,0.9)] backdrop-blur",
   },
+})
+
+const dockReveal = tv({
+  base: "grid overflow-hidden transition-[grid-template-rows,opacity] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
+  variants: {
+    expanded: {
+      true: "grid-rows-[1fr] opacity-100",
+      false: "grid-rows-[0fr] opacity-0",
+    },
+  },
+  defaultVariants: { expanded: false },
+})
+
+const dockRailReveal = tv({
+  base: "relative hidden shrink-0 overflow-hidden opacity-0 transition-[width,margin-right,opacity] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none sm:block",
+  variants: {
+    expanded: {
+      true: "sm:mr-1.5 sm:w-[53px] sm:opacity-100",
+      false: "sm:mr-0 sm:w-0",
+    },
+  },
+  defaultVariants: { expanded: false },
+})
+
+const dockPrompt = tv({
+  base: "flex-1 overflow-y-auto px-2 py-3 transition-[min-height,max-height] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
+  variants: {
+    expanded: {
+      true: "max-h-40 min-h-28",
+      false: "max-h-28 min-h-11",
+    },
+  },
+  defaultVariants: { expanded: false },
 })
 
 const railButton = tv({
@@ -135,6 +182,74 @@ const modeTab = tv({
   defaultVariants: { active: false },
 })
 
+interface MediaKindRailProps {
+  kind: PromptEditorKind
+  className?: string
+  onSelect: (kind: PromptEditorKind) => void
+}
+
+function MediaKindRail({ kind, className, onSelect }: MediaKindRailProps) {
+  return (
+    <div className={className} role="group" aria-label="Media type">
+      {KINDS.map((option) => {
+        const Icon = option.icon
+        const active = option.id === kind
+        return (
+          <button
+            key={option.id}
+            type="button"
+            className={railButton({ active })}
+            aria-label={option.label}
+            aria-pressed={active}
+            disabled={option.disabled}
+            title={
+              option.disabled ? `${option.label} is coming later` : option.label
+            }
+            onClick={() => onSelect(option.id as PromptEditorKind)}
+          >
+            <Icon className="size-4" aria-hidden="true" />
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+interface PromptModeTabsProps {
+  kind: PromptEditorKind
+  mode: PromptEditorMode
+  className?: string
+  onSelect: (mode: PromptEditorMode) => void
+}
+
+function PromptModeTabs({
+  kind,
+  mode,
+  className,
+  onSelect,
+}: PromptModeTabsProps) {
+  const modes = kind === "video" ? VIDEO_MODES : IMAGE_MODES
+  return (
+    <div className={className} role="group" aria-label="Creation mode">
+      {modes.map((option) => {
+        const Icon = option.icon
+        return (
+          <button
+            key={option.id}
+            type="button"
+            className={modeTab({ active: option.id === mode })}
+            aria-pressed={option.id === mode}
+            onClick={() => onSelect(option.id)}
+          >
+            <Icon className="size-3.5" aria-hidden="true" />
+            {option.label}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
 export interface PromptEditorDraft {
   kind: PromptEditorKind
   mode: PromptEditorMode
@@ -157,7 +272,8 @@ export interface PromptEditorProps {
  * draft through `onSubmit`; while no handler is wired it reports that the local
  * generation runtime is not connected yet. Once the editor scrolls above the
  * viewport, a compact prompt bar docks to the bottom edge and keeps the same
- * draft state.
+ * draft state. Focusing that bar expands it into the docked editor with the
+ * media rail, mode strip, and model toolbar.
  */
 export function PromptEditor({
   className,
@@ -168,8 +284,11 @@ export function PromptEditor({
   const promptId = useId()
   const dockPromptId = `${promptId}-dock`
   const rootRef = useRef<HTMLFormElement>(null)
+  const dockRef = useRef<HTMLDivElement>(null)
+  const dockPromptRef = useRef<HTMLTextAreaElement>(null)
   const styles = editor()
   const [docked, setDocked] = useState(false)
+  const [dockExpanded, setDockExpanded] = useState(false)
   const [kind, setKind] = useState<PromptEditorKind>("video")
   const [mode, setMode] = useState<PromptEditorMode>("text")
   const [prompt, setPrompt] = useState("")
@@ -182,7 +301,10 @@ export function PromptEditor({
       (entries) => {
         const entry = entries[0]
         if (!entry) return
-        setDocked(!entry.isIntersecting && entry.boundingClientRect.bottom <= 0)
+        const nextDocked =
+          !entry.isIntersecting && entry.boundingClientRect.bottom <= 0
+        setDocked(nextDocked)
+        if (!nextDocked) setDockExpanded(false)
       },
       { threshold: 0 }
     )
@@ -190,7 +312,29 @@ export function PromptEditor({
     return () => observer.disconnect()
   }, [])
 
-  const modes = kind === "video" ? VIDEO_MODES : IMAGE_MODES
+  useEffect(() => {
+    if (!docked || !dockExpanded) return
+    function handlePointerDown(event: PointerEvent) {
+      if (dockRef.current && !dockRef.current.contains(event.target as Node)) {
+        setDockExpanded(false)
+      }
+    }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setDockExpanded(false)
+    }
+    function handleScroll() {
+      setDockExpanded(false)
+    }
+    document.addEventListener("pointerdown", handlePointerDown)
+    document.addEventListener("keydown", handleKeyDown)
+    window.addEventListener("scroll", handleScroll, { passive: true })
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown)
+      document.removeEventListener("keydown", handleKeyDown)
+      window.removeEventListener("scroll", handleScroll)
+    }
+  }, [docked, dockExpanded])
+
   const model = kind === "video" ? videoModel : imageModel
   const settings = kind === "video" ? VIDEO_SETTINGS : IMAGE_SETTINGS
 
@@ -198,6 +342,19 @@ export function PromptEditor({
     setKind(next)
     setMode("text")
     setNotice(null)
+  }
+
+  function selectMode(next: PromptEditorMode) {
+    setMode(next)
+    setNotice(null)
+  }
+
+  function handleDockClick(event: MouseEvent<HTMLFormElement>) {
+    if (dockExpanded) return
+    const target = event.target as HTMLElement | null
+    if (!target || target.closest("button")) return
+    setDockExpanded(true)
+    dockPromptRef.current?.focus()
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -221,57 +378,20 @@ export function PromptEditor({
         inert={docked}
       >
         <div className={styles.layout()}>
-          <div className={styles.rail()} role="group" aria-label="Media type">
-            {KINDS.map((option) => {
-              const Icon = option.icon
-              const active = option.id === kind
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  className={railButton({ active })}
-                  aria-label={option.label}
-                  aria-pressed={active}
-                  disabled={option.disabled}
-                  title={
-                    option.disabled
-                      ? `${option.label} is coming later`
-                      : option.label
-                  }
-                  onClick={() => selectKind(option.id as PromptEditorKind)}
-                >
-                  <Icon className="size-4" aria-hidden="true" />
-                </button>
-              )
-            })}
-          </div>
+          <MediaKindRail
+            className={styles.rail()}
+            kind={kind}
+            onSelect={selectKind}
+          />
 
           <div className={styles.panel()}>
             <div className={styles.header()}>
-              <div
+              <PromptModeTabs
                 className={styles.modes()}
-                role="group"
-                aria-label="Creation mode"
-              >
-                {modes.map((option) => {
-                  const Icon = option.icon
-                  return (
-                    <button
-                      key={option.id}
-                      type="button"
-                      className={modeTab({ active: option.id === mode })}
-                      aria-pressed={option.id === mode}
-                      onClick={() => {
-                        setMode(option.id)
-                        setNotice(null)
-                      }}
-                    >
-                      <Icon className="size-3.5" aria-hidden="true" />
-                      {option.label}
-                    </button>
-                  )
-                })}
-              </div>
+                kind={kind}
+                mode={mode}
+                onSelect={selectMode}
+              />
             </div>
 
             <div className={styles.body()}>
@@ -358,60 +478,135 @@ export function PromptEditor({
 
       {docked
         ? createPortal(
-            <div className={styles.dockRoot()} data-slot="prompt-editor-dock">
+            <div
+              ref={dockRef}
+              className={styles.dockRoot()}
+              data-slot="prompt-editor-dock"
+              data-expanded={dockExpanded}
+            >
               {notice ? (
                 <p className={styles.dockNotice()} role="status">
                   {notice}
                 </p>
               ) : null}
-              <form
-                className={styles.dockBar()}
-                onSubmit={handleSubmit}
-                aria-label="Docked prompt composer"
-              >
-                <button
-                  type="button"
-                  className={cn(styles.addMedia(), "size-11")}
-                  aria-label="Add reference media"
-                  title="Add reference media"
-                  onClick={() =>
-                    setNotice("Reference media is not connected yet.")
-                  }
+              <div className={styles.dockShell()}>
+                <div
+                  className={dockRailReveal({ expanded: dockExpanded })}
+                  inert={!dockExpanded}
                 >
-                  <Plus className="size-5" aria-hidden="true" />
-                </button>
+                  <MediaKindRail
+                    className={cn(styles.rail(), "absolute inset-y-0 right-0")}
+                    kind={kind}
+                    onSelect={selectKind}
+                  />
+                </div>
+                <form
+                  className={styles.dockBar()}
+                  onSubmit={handleSubmit}
+                  aria-label="Docked prompt composer"
+                  onClick={handleDockClick}
+                >
+                  <div className={dockReveal({ expanded: dockExpanded })}>
+                    <div
+                      className="min-h-0 overflow-hidden"
+                      inert={!dockExpanded}
+                    >
+                      <div className={styles.header()}>
+                        <PromptModeTabs
+                          className={styles.modes()}
+                          kind={kind}
+                          mode={mode}
+                          onSelect={selectMode}
+                        />
+                        <button
+                          type="button"
+                          className={styles.dockCollapse()}
+                          aria-label="Collapse prompt editor"
+                          title="Collapse prompt editor"
+                          onClick={() => setDockExpanded(false)}
+                        >
+                          <ChevronDown className="size-4" aria-hidden="true" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
 
-                <label className="sr-only" htmlFor={dockPromptId}>
-                  Prompt
-                </label>
-                <Textarea
-                  id={dockPromptId}
-                  rows={1}
-                  value={prompt}
-                  maxLength={PROMPT_LIMIT}
-                  placeholder={PLACEHOLDERS[mode]}
-                  className={cn(
-                    styles.prompt(),
-                    "max-h-28 min-h-11 flex-1 overflow-y-auto px-2 py-3"
-                  )}
-                  onChange={(event) => {
-                    setPrompt(event.target.value)
-                    setNotice(null)
-                  }}
-                />
-                <span className={styles.dockCounter()} aria-hidden="true">
-                  {prompt.length}
-                </span>
-                <Button
-                  type="submit"
-                  size="icon-sm"
-                  className="rounded-full disabled:bg-white/10 disabled:text-white/35 disabled:opacity-100"
-                  aria-label="Generate"
-                  disabled={!prompt.trim()}
-                >
-                  <ArrowUp aria-hidden="true" />
-                </Button>
-              </form>
+                  <div className={styles.dockBody()}>
+                    <div className={styles.dockPromptRow()}>
+                      <button
+                        type="button"
+                        className={cn(styles.addMedia(), "size-11")}
+                        aria-label="Add reference media"
+                        title="Add reference media"
+                        onClick={() =>
+                          setNotice("Reference media is not connected yet.")
+                        }
+                      >
+                        <Plus className="size-5" aria-hidden="true" />
+                      </button>
+
+                      <label className="sr-only" htmlFor={dockPromptId}>
+                        Prompt
+                      </label>
+                      <Textarea
+                        ref={dockPromptRef}
+                        id={dockPromptId}
+                        rows={1}
+                        value={prompt}
+                        maxLength={PROMPT_LIMIT}
+                        placeholder={PLACEHOLDERS[mode]}
+                        className={cn(
+                          styles.prompt(),
+                          dockPrompt({ expanded: dockExpanded })
+                        )}
+                        onFocus={() => setDockExpanded(true)}
+                        onChange={(event) => {
+                          setPrompt(event.target.value)
+                          setNotice(null)
+                        }}
+                      />
+                      <span className={styles.dockCounter()} aria-hidden="true">
+                        {prompt.length}
+                      </span>
+                      <Button
+                        type="submit"
+                        size="icon-sm"
+                        className="rounded-full disabled:bg-white/10 disabled:text-white/35 disabled:opacity-100"
+                        aria-label="Generate"
+                        disabled={!prompt.trim()}
+                      >
+                        <ArrowUp aria-hidden="true" />
+                      </Button>
+                    </div>
+
+                    <div className={dockReveal({ expanded: dockExpanded })}>
+                      <div
+                        className="min-h-0 overflow-hidden"
+                        inert={!dockExpanded}
+                      >
+                        <div className={styles.toolbar()}>
+                          <div className={styles.toolbarMeta()}>
+                            <span className={styles.model()}>
+                              <span
+                                aria-hidden="true"
+                                className="size-3 rounded-[3px] bg-[linear-gradient(135deg,#ff6b3d,#e4b65c_55%,#8be0c3)]"
+                              />
+                              {model}
+                            </span>
+                            <span
+                              className={styles.divider()}
+                              aria-hidden="true"
+                            />
+                            <span className={styles.settings()}>
+                              {settings}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </form>
+              </div>
             </div>,
             document.body
           )

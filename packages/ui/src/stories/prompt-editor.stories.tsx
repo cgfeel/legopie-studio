@@ -44,3 +44,39 @@ export const Docked: Story = {
     })
   },
 }
+
+export const Expanded: Story = {
+  tags: ["!autodocs"],
+  parameters: {
+    layout: "fullscreen",
+  },
+  render: (args) => (
+    <div className="min-h-[180vh]">
+      <div className="mx-auto w-full max-w-5xl px-6 pt-16">
+        <PromptEditor {...args} />
+      </div>
+    </div>
+  ),
+  async play({ canvasElement }) {
+    const doc = canvasElement.ownerDocument
+    const view = doc.defaultView
+    view?.scrollTo(0, doc.documentElement.scrollHeight)
+    await waitFor(() => {
+      if (!doc.querySelector("[data-slot=prompt-editor-dock]")) {
+        throw new Error("Docked prompt composer did not appear")
+      }
+    })
+    await new Promise((resolve) => setTimeout(resolve, 250))
+    doc
+      .querySelector<HTMLTextAreaElement>(
+        "[data-slot=prompt-editor-dock] textarea"
+      )
+      ?.focus()
+    await waitFor(() => {
+      const dock = doc.querySelector("[data-slot=prompt-editor-dock]")
+      if (dock?.getAttribute("data-expanded") !== "true") {
+        throw new Error("Docked prompt composer did not expand")
+      }
+    })
+  },
+}
