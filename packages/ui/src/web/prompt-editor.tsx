@@ -454,6 +454,9 @@ export function PromptEditor({
                   <label className="sr-only" htmlFor={promptId}>
                     Prompt
                   </label>
+                  {/* The mirroring dock keeps this offscreen editor inert; freeze
+                      its height so typing in the dock cannot push the editor
+                      back into view and dismiss the dock. */}
                   <Textarea
                     id={promptId}
                     name="prompt"
@@ -461,7 +464,11 @@ export function PromptEditor({
                     value={prompt}
                     maxLength={PROMPT_LIMIT}
                     placeholder={PLACEHOLDERS[mode]}
-                    className={styles.prompt()}
+                    className={cn(
+                      styles.prompt(),
+                      docked && "h-[53px] flex-none overflow-y-auto"
+                    )}
+                    style={docked ? { fieldSizing: "fixed" } : undefined}
                     onChange={(event) => {
                       setPrompt(event.target.value)
                       setNotice(null)
