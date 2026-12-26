@@ -8,9 +8,13 @@ import {
   type FormEvent,
   type MouseEvent,
 } from "react"
-import { createPortal } from "react-dom"
 
 import { cn, tv } from "../lib/utils"
+import {
+  DEFAULT_PROMPT_EDITOR_VALUE,
+  usePromptEditorContext,
+  type PromptEditorValue,
+} from "./prompt-editor-context"
 import {
   PromptEditorMediaRail,
   PromptEditorSurface,
@@ -22,6 +26,7 @@ export type {
   PromptEditorKind,
   PromptEditorMode,
 } from "./prompt-editor-surface"
+export type { PromptEditorValue } from "./prompt-editor-context"
 
 const VIDEO_SETTINGS = "720p · 16:9 · 5s · 1"
 const IMAGE_SETTINGS = "1024 × 1024 · 1"
@@ -33,8 +38,8 @@ const editorChrome = tv({
     panel:
       "min-w-0 flex-1 overflow-hidden rounded-[24px] border border-white/[0.08] bg-[radial-gradient(130%_120%_at_50%_0%,rgba(228,182,92,0.07),transparent_45%),linear-gradient(180deg,rgba(13,28,23,0.96),rgba(7,17,14,0.98))] shadow-[0_36px_90px_-52px_rgba(0,0,0,0.95)] backdrop-blur-xl",
     notice: "mt-2 text-center text-xs text-white/40",
-    dockRoot:
-      "pointer-events-none fixed inset-x-0 bottom-4 z-40 flex animate-in flex-col items-center gap-2 px-4 duration-200 ease-out fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none sm:bottom-6 sm:px-8",
+    dockedRoot:
+      "pointer-events-auto flex w-full max-w-[820px] flex-col items-center gap-2",
     dockShell:
       "pointer-events-auto relative flex w-full max-w-[820px] items-stretch justify-center",
     dockBar:
@@ -66,103 +71,66 @@ export interface PromptEditorProps {
   className?: string
   imageModel?: string
   videoModel?: string
+  presentation?: "inline" | "docked"
+  defaultValue?: PromptEditorValue
+  inert?: boolean
   onSubmit?: (draft: PromptEditorDraft) => void
 }
 
 /**
- * Prompt composer modeled on the PixVerse creator: media rail, creation mode
- * strip, prompt canvas, and a compact model/settings toolbar.
- *
- * The inline form stays in the document flow because its geometry drives the
- * dock trigger and preserves page height. When the editor scrolls out of view,
- * a portaled dock mirrors the same shared surface and draft state. The two DOM
- * mounts are intentional; the editor content itself is not duplicated.
- *
- * The prompt, media kind, and mode are local state. The generate button emits a
- * draft through `onSubmit`; while no handler is wired it reports that the local
- * generation runtime is not connected yet.
+ * The prompt editor itself. Render it inline for the upper editor, or use the
+ * "docked" presentation inside the separate fixed display area. Sharing draft
+ * state between those two mounts is handled by PromptEditorProvider; this
+ * component never creates a second copy by itself.
  */
 export function PromptEditor({
   className,
   imageModel = "Qwen-Image 3.0",
   videoModel = "Wan 3.0 Video Prime",
+  presentation = "inline",
+  defaultValue = DEFAULT_PROMPT_EDITOR_VALUE,
+  inert: inertProp,
   onSubmit,
 }: PromptEditorProps) {
   const promptId = useId()
   const dockPromptId = `${promptId}-dock`
-  const rootRef = useRef<HTMLFormElement>(null)
-  const dockRef = useRef<HTMLDivElement>(null)
+  const shared = usePromptEditorContext()
+  const inlineFormRef = useRef<HTMLFormElement>(null)
+  const dockRootRef = useRef<HTMLDivElement>(null)
   const dockPromptRef = useRef<HTMLTextAreaElement>(null)
-  const dockedRef = useRef(false)
-  const styles = editorChrome()
-  const [docked, setDocked] = useState(false)
-  const [dockExpanded, setDockExpanded] = useState(false)
-  const [kind, setKind] = useState<PromptEditorKind>("video")
-  const [mode, setMode] = useState<PromptEditorMode>("text")
-  const [prompt, setPrompt] = useState("")
+  const [localValue, setLocalValue] = useState(defaultValue)
   const [notice, setNotice] = useState<string | null>(null)
+  const [expanded, setExpanded] = useState(false)
+  const value = shared?.value ?? localValue
+  const isInline = presentation === "inline"
+  const isDocked = !isInline
+  const isInert = inertProp ?? (isInline && shared?.dockVisible === true)
+  const setTarget = shared?.setTarget
+  const setSharedValue = shared?.setValue
+  const styles = editorChrome()
 
   useEffect(() => {
-    const form = rootRef.current
-    if (!form) return
-    const editorForm: HTMLFormElement = form
-    let frame: number | null = null
-
-    function updateDocked(node: HTMLFormElement) {
-      const rect = node.getBoundingClientRect()
-      const atBottom =
-        window.scrollY + window.innerHeight >=
-        document.documentElement.scrollHeight - 1
-      const partiallyOut = rect.top < 0
-      // Short pages cannot always scroll the editor fully out. Once the page
-      // bottoms out and the editor has started leaving, keep the dock available.
-      // Once shown, keep it until the editor's top edge returns so viewport
-      // resizes, such as opening DevTools, cannot dismiss it.
-      const nextDocked = dockedRef.current
-        ? partiallyOut
-        : rect.bottom <= 0 || (atBottom && partiallyOut)
-      dockedRef.current = nextDocked
-      setDocked(nextDocked)
-      if (!nextDocked) setDockExpanded(false)
-    }
-
-    function scheduleDockedUpdate() {
-      if (frame !== null) return
-      frame = requestAnimationFrame(() => {
-        frame = null
-        updateDocked(editorForm)
-      })
-    }
-
-    updateDocked(editorForm)
-    scheduleDockedUpdate()
-    window.addEventListener("scroll", scheduleDockedUpdate, { passive: true })
-    window.addEventListener("resize", scheduleDockedUpdate)
-    const resizeObserver = new ResizeObserver(scheduleDockedUpdate)
-    resizeObserver.observe(editorForm)
-    const documentObserver = new ResizeObserver(scheduleDockedUpdate)
-    documentObserver.observe(document.documentElement)
-    return () => {
-      if (frame !== null) cancelAnimationFrame(frame)
-      window.removeEventListener("scroll", scheduleDockedUpdate)
-      window.removeEventListener("resize", scheduleDockedUpdate)
-      resizeObserver.disconnect()
-      documentObserver.disconnect()
-    }
-  }, [])
+    if (!isInline || !setTarget) return
+    const form = inlineFormRef.current
+    setTarget(form)
+    return () => setTarget(null)
+  }, [isInline, setTarget])
 
   useEffect(() => {
-    if (!docked || !dockExpanded) return
+    if (!isDocked || !expanded) return
     function handlePointerDown(event: PointerEvent) {
-      if (dockRef.current && !dockRef.current.contains(event.target as Node)) {
-        setDockExpanded(false)
+      if (
+        dockRootRef.current &&
+        !dockRootRef.current.contains(event.target as Node)
+      ) {
+        setExpanded(false)
       }
     }
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setDockExpanded(false)
+      if (event.key === "Escape") setExpanded(false)
     }
     function handleScroll() {
-      setDockExpanded(false)
+      setExpanded(false)
     }
     document.addEventListener("pointerdown", handlePointerDown)
     document.addEventListener("keydown", handleKeyDown)
@@ -172,29 +140,36 @@ export function PromptEditor({
       document.removeEventListener("keydown", handleKeyDown)
       window.removeEventListener("scroll", handleScroll)
     }
-  }, [docked, dockExpanded])
+  }, [isDocked, expanded])
 
+  const kind = value.kind
+  const mode = value.mode
+  const prompt = value.prompt
   const model = kind === "video" ? videoModel : imageModel
   const settings = kind === "video" ? VIDEO_SETTINGS : IMAGE_SETTINGS
 
+  function updateValue(next: PromptEditorValue) {
+    if (setSharedValue) setSharedValue(next)
+    else setLocalValue(next)
+  }
+
   function selectKind(next: PromptEditorKind) {
-    setKind(next)
-    setMode("text")
+    updateValue({ ...value, kind: next, mode: "text" })
     setNotice(null)
   }
 
   function selectMode(next: PromptEditorMode) {
-    setMode(next)
+    updateValue({ ...value, mode: next })
     setNotice(null)
   }
 
-  function handlePromptChange(value: string) {
-    setPrompt(value)
+  function handlePromptChange(next: string) {
+    updateValue({ ...value, prompt: next })
     setNotice(null)
   }
 
   function handlePromptClear() {
-    setPrompt("")
+    updateValue({ ...value, prompt: "" })
   }
 
   function handleAddMedia() {
@@ -202,11 +177,19 @@ export function PromptEditor({
   }
 
   function handleDockClick(event: MouseEvent<HTMLFormElement>) {
-    if (dockExpanded) return
+    if (!isDocked || expanded) return
     const target = event.target as HTMLElement | null
     if (!target || target.closest("button")) return
-    setDockExpanded(true)
+    setExpanded(true)
     dockPromptRef.current?.focus()
+  }
+
+  function handleDockFocus() {
+    setExpanded(true)
+  }
+
+  function handleCollapse() {
+    setExpanded(false)
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -232,86 +215,80 @@ export function PromptEditor({
     onAddMedia: handleAddMedia,
   }
 
-  return (
-    <>
-      <form
-        ref={rootRef}
-        className={cn(styles.root(), className)}
-        onSubmit={handleSubmit}
-        aria-label="Create with Legopie"
-        inert={docked}
+  if (isDocked) {
+    return (
+      <div
+        ref={dockRootRef}
+        className={cn(styles.dockedRoot(), className)}
+        data-slot="prompt-editor-docked"
+        data-expanded={expanded}
       >
-        <div className={styles.layout()}>
-          <PromptEditorMediaRail
-            variant="inline"
-            expanded
-            kind={kind}
-            onSelect={selectKind}
-          />
-
-          <div className={styles.panel()}>
-            <PromptEditorSurface
-              {...surfaceProps}
-              variant="inline"
-              expanded
-              locked={docked}
-              promptId={promptId}
-            />
-          </div>
-        </div>
-
-        {notice && !docked ? (
-          <p className={styles.notice()} role="status">
+        {notice ? (
+          <p className={styles.dockNotice()} role="status">
             {notice}
           </p>
         ) : null}
-      </form>
+        <div className={styles.dockShell()}>
+          <PromptEditorMediaRail
+            variant="docked"
+            expanded={expanded}
+            kind={kind}
+            onSelect={selectKind}
+          />
+          <form
+            className={cn(styles.dockBar(), dockPanel({ expanded }))}
+            onSubmit={handleSubmit}
+            aria-label="Docked prompt composer"
+            onClick={handleDockClick}
+          >
+            <PromptEditorSurface
+              {...surfaceProps}
+              variant="docked"
+              expanded={expanded}
+              locked={false}
+              promptId={dockPromptId}
+              promptRef={dockPromptRef}
+              onFocusPrompt={handleDockFocus}
+              onCollapse={handleCollapse}
+            />
+          </form>
+        </div>
+      </div>
+    )
+  }
 
-      {docked
-        ? createPortal(
-            <div
-              ref={dockRef}
-              className={styles.dockRoot()}
-              data-slot="prompt-editor-dock"
-              data-expanded={dockExpanded}
-            >
-              {notice ? (
-                <p className={styles.dockNotice()} role="status">
-                  {notice}
-                </p>
-              ) : null}
-              <div className={styles.dockShell()}>
-                <PromptEditorMediaRail
-                  variant="docked"
-                  expanded={dockExpanded}
-                  kind={kind}
-                  onSelect={selectKind}
-                />
-                <form
-                  className={cn(
-                    styles.dockBar(),
-                    dockPanel({ expanded: dockExpanded })
-                  )}
-                  onSubmit={handleSubmit}
-                  aria-label="Docked prompt composer"
-                  onClick={handleDockClick}
-                >
-                  <PromptEditorSurface
-                    {...surfaceProps}
-                    variant="docked"
-                    expanded={dockExpanded}
-                    locked={false}
-                    promptId={dockPromptId}
-                    promptRef={dockPromptRef}
-                    onFocusPrompt={() => setDockExpanded(true)}
-                    onCollapse={() => setDockExpanded(false)}
-                  />
-                </form>
-              </div>
-            </div>,
-            document.body
-          )
-        : null}
-    </>
+  return (
+    <form
+      ref={inlineFormRef}
+      className={cn(styles.root(), className)}
+      onSubmit={handleSubmit}
+      aria-label="Create with Legopie"
+      inert={isInert}
+    >
+      <div className={styles.layout()}>
+        <PromptEditorMediaRail
+          variant="inline"
+          expanded
+          kind={kind}
+          onSelect={selectKind}
+        />
+
+        <div className={styles.panel()}>
+          <PromptEditorSurface
+            {...surfaceProps}
+            variant="inline"
+            expanded
+            locked={isInert}
+            promptId={promptId}
+          />
+        </div>
+      </div>
+
+      {notice ? (
+        <p className={styles.notice()} role="status">
+          {notice}
+        </p>
+      ) : null}
+    </form>
   )
 }
