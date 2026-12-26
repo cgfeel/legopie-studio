@@ -13,3 +13,5 @@ pnpm-lock.yaml
 .legopie/
 packages/ui/src/components/
 **/next-env.d.ts
+storybook-static/
+.vscode/

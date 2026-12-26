@@ -14,7 +14,10 @@
     "lint": "pnpm -r --if-present lint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "client:dev": "pnpm --filter @legopie/studio dev"
+    "client:dev": "pnpm --filter @legopie/studio dev",
+    "dev": "pnpm --filter @legopie/studio dev",
+    "storybook": "pnpm --filter @legopie/ui storybook",
+    "storybook:build": "pnpm --filter @legopie/ui build-storybook"
   },
   "devDependencies": {
     "@legopie/eslint-config": "workspace:*",

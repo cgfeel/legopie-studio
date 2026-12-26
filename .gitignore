@@ -23,3 +23,5 @@ legopie-*.png
 .npm-cache/
 .npm-cache*/
 .legopie/
+.vscode/
+storybook-static/

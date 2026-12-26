@@ -15,9 +15,12 @@ TypeScript 7 is installed side by side with the TypeScript 6 compiler API becaus
   import the compiler API without changing the `tsc` version.
 
 - `pnpm install`
+- `pnpm dev` — Next/Turbopack development server for `apps/client`
 - `pnpm typecheck`
 - `pnpm test`
 - `pnpm lint` — ESLint across workspace packages
+- `pnpm storybook` — Storybook for `@legopie/ui` on port 6006
+- `pnpm storybook:build` — static Storybook build
 - `pnpm format` / `pnpm format:check` — Prettier with the Tailwind and tailwind-variants plugins
 - `pnpm build` — builds workspace packages, then the client standalone payload
 - `node apps/client/bin/legopie.js web` — run the built local client
@@ -28,7 +31,12 @@ Use `pnpm --filter <package> ...` for a single package.
 
 - `packages/ui` is the shared shadcn/Tailwind v4 component package. The Next client and
   future apps consume it through `@legopie/ui/components/*`, `@legopie/ui/lib/utils`, and
-  `@legopie/ui/web/*`.
+  `@legopie/ui/web/*`. Storybook lives in `packages/ui/.storybook` and stories live in
+  `packages/ui/src/stories`.
+- `@legopie/core` and `@legopie/providers` export TypeScript source so Next/Turbopack can
+  consume them directly. Their build scripts still emit `dist` for declarations and
+  non-Turbopack Node consumers. `pnpm dev` therefore does not require a prior package
+  build.
 - `packages/ui/src/components/` is the shadcn baseline. Add or regenerate components with
   the shadcn CLI; do not hand-edit that directory. Do not copy component files from other
   projects. Use `pnpm --filter @legopie/ui exec shadcn add <component>`.

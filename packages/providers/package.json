@@ -4,14 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
-    },
-    "./catalog": {
-      "types": "./dist/catalog.d.ts",
-      "import": "./dist/catalog.js"
-    }
+    ".": "./src/index.ts",
+    "./catalog": "./src/catalog.ts"
   },
   "files": [
     "dist"

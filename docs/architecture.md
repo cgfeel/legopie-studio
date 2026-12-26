@@ -41,6 +41,11 @@ The UI layer is a shared shadcn/Tailwind package (`packages/ui`), consumed as so
 apps through `transpilePackages`. The shadcn baseline lives in `packages/ui/src/components` and
 is managed through the shadcn CLI; Legopie-specific compositions live in
 `packages/ui/src/web`. The app imports the shared stylesheet from the root layout.
+Component stories run in Storybook (`.storybook/` + `src/stories/`).
+
+The Next client uses Turbopack for dev and production builds. `@legopie/core` and
+`@legopie/providers` also expose source through their package exports, so the client can
+compile them directly; their `dist` builds remain available for other Node consumers.
 
 ESLint and Prettier replace Biome. The shared ESLint flat configs and TypeScript presets
 are workspace packages, while the tool binaries and versions live at the workspace root.

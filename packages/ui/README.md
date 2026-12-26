@@ -12,6 +12,18 @@ Shared shadcn/Tailwind v4 components for Legopie Studio.
   from their root layout.
 - `src/lib/utils.ts` — re-exports `cn` and `tv`/`VariantProps` from `tailwind-variants`.
 
+## Storybook
+
+```bash
+pnpm storybook
+# or from the repo root:
+pnpm --filter @legopie/ui storybook
+```
+
+Storybook runs on port 6006. The config lives in `.storybook/`; stories live under
+`src/stories/`. The preview imports the same Tailwind entry (`src/styles/globals.css`)
+and runs in the dark theme used by the client.
+
 ## Adding components
 
 Run the CLI from this package:

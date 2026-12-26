@@ -12,7 +12,11 @@ const nextConfig: NextConfig = {
   // dependencies are included in the standalone payload.
   outputFileTracingRoot: workspaceRoot,
   reactStrictMode: true,
-  transpilePackages: ["@legopie/ui"],
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+  },
+  transpilePackages: ["@legopie/core", "@legopie/providers", "@legopie/ui"],
   images: {
     unoptimized: true,
   },

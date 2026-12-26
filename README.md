@@ -81,8 +81,23 @@ node apps/client/bin/legopie.js web --port 3210 --host 127.0.0.1 --no-open
 For UI development:
 
 ```bash
-pnpm build
-pnpm --filter @legopie/studio dev
+pnpm dev
+```
+
+This starts `apps/client` with Next.js Turbopack. The client imports workspace
+packages from source, so `apps/client` development does not require building
+`@legopie/core` or `@legopie/providers` first.
+
+Components are previewed in Storybook:
+
+```bash
+pnpm storybook
+```
+
+Storybook runs at <http://localhost:6006>. To verify the static Storybook build:
+
+```bash
+pnpm storybook:build
 ```
 
 To inspect the actual tarball npx will receive:
@@ -90,6 +105,10 @@ To inspect the actual tarball npx will receive:
 ```bash
 npm pack apps/client/dist/publish
 ```
+
+Next.js dev and production builds are run with Turbopack explicitly. The
+npx/`legopie web` command still starts the prebuilt standalone output, so it
+continues to require `pnpm build`.
 
 ## Checks
 

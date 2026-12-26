@@ -3,7 +3,11 @@
   "compilerOptions": {
     "allowJs": false,
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@legopie/core": ["../../packages/core/src/index.ts"],
+      "@legopie/providers": ["../../packages/providers/src/index.ts"],
+      "@legopie/providers/catalog": ["../../packages/providers/src/catalog.ts"],
+      "@legopie/ui/*": ["../../packages/ui/src/*"]
     }
   },
   "include": [
