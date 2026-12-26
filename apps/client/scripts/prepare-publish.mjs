@@ -66,6 +66,7 @@ await tar.c(
 
 await cp(join(appRoot, "bin"), join(publishRoot, "bin"), { recursive: true });
 await cp(join(repoRoot, "LICENSE"), join(publishRoot, "LICENSE"));
+await cp(join(repoRoot, ".env.example"), join(publishRoot, ".env.example"));
 if (existsSync(join(repoRoot, "README.md"))) {
   await cp(join(repoRoot, "README.md"), join(publishRoot, "README.md"));
 }
@@ -79,7 +80,7 @@ const publishPackage = {
   description: sourcePackage.description,
   license: "MIT",
   bin: sourcePackage.bin,
-  files: ["bin", "runtime", "README.md", "LICENSE"],
+  files: ["bin", "runtime", "README.md", "LICENSE", ".env.example"],
   engines: sourcePackage.engines,
   dependencies: {
     tar: sourcePackage.dependencies.tar,

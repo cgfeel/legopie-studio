@@ -13,6 +13,18 @@ const packageRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const args = process.argv.slice(2);
 const command = args[0];
 
+const envFile = join(process.cwd(), ".env");
+if (existsSync(envFile)) {
+  try {
+    process.loadEnvFile(envFile);
+  } catch (error) {
+    console.error(
+      `Could not load ${envFile}: ${error instanceof Error ? error.message : String(error)}`,
+    );
+    process.exit(1);
+  }
+}
+
 function readOption(name, fallback) {
   const index = args.indexOf(name);
   if (index === -1) return fallback;
@@ -25,7 +37,9 @@ function printHelp() {
 Usage:
   legopie web [--port 3000] [--host 127.0.0.1] [--no-open]
 
-The web command starts the local single-user studio.`);
+The web command starts the local single-user studio.
+
+The command reads .env from the current working directory when present.`);
 }
 
 if (!command || command === "--help" || command === "-h") {
@@ -39,8 +53,8 @@ if (command !== "web") {
   process.exit(1);
 }
 
-const port = readOption("--port", process.env.PORT ?? "3000");
-const host = readOption("--host", process.env.HOSTNAME ?? "127.0.0.1");
+const port = readOption("--port", process.env.LEGOPIE_PORT ?? process.env.PORT ?? "3000");
+const host = readOption("--host", process.env.LEGOPIE_HOST ?? "127.0.0.1");
 const shouldOpen = !args.includes("--no-open");
 const serverPath = await resolveServerPath();
 

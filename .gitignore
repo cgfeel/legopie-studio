@@ -22,3 +22,4 @@ data
 legopie-*.png
 .npm-cache/
 .npm-cache*/
+.legopie/

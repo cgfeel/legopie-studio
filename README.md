@@ -37,6 +37,19 @@ filesystems; Windows release hardening needs a flat runtime without symlinks.
 Node.js 24 LTS is the current target for local development, CI, and Vercel. Use the
 version in `.nvmrc` (`nvm use`) when switching between projects.
 
+## Environment
+
+Copy the example and fill in the credentials you need:
+
+```bash
+cp .env.example .env
+```
+
+The `legopie web` launcher loads `.env` from its current working directory.
+Only the launcher variables (`LEGOPIE_PROFILE`, `LEGOPIE_HOST`,
+`LEGOPIE_PORT`) are consumed today; the data, provider-key, and gateway
+variables are staged for the next local-runtime slice. Never commit `.env`.
+
 ## Quick start
 
 ```bash
