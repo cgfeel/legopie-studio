@@ -9,7 +9,7 @@ connect a shared gateway; the studio and its media stay on your machine.
 
 ## Current slice
 
-- **pnpm monorepo** with shared TypeScript packages.
+- **pnpm + Turborepo monorepo** with shared TypeScript packages.
 - **`@legopie/studio`** — a Next.js client packaged behind the `legopie web` command.
 - **`@legopie/core`** — provider, model, job, usage, and cost contracts.
 - **`@legopie/providers`** — AI SDK provider setup for:
@@ -86,7 +86,8 @@ pnpm dev
 
 This starts `apps/client` with Next.js Turbopack. The client imports workspace
 packages from source, so `apps/client` development does not require building
-`@legopie/core` or `@legopie/providers` first.
+`@legopie/core` or `@legopie/providers` first. Turborepo (`turbo.json`) orchestrates
+the build, lint, typecheck, test, dev, and Storybook tasks.
 
 Components are previewed in Storybook:
 

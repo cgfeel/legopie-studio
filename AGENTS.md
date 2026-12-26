@@ -5,7 +5,10 @@ storage behavior.
 
 ## Commands
 
-Use Node 24 (see `.nvmrc`) and pnpm 11.22.0. Shared build tools live at the workspace root: `tsup`, Vitest, ESLint, Prettier, and the TypeScript compilers. Do not duplicate them in workspace packages unless a package is being made independently publishable.
+Use Node 24 (see `.nvmrc`) and pnpm 11.22.0. Turborepo (`turbo.json`) orchestrates the
+workspace tasks. Shared build tools live at the workspace root: `tsup`, Vitest, ESLint,
+Prettier, and the TypeScript compilers. Do not duplicate them in workspace packages
+unless a package is being made independently publishable.
 
 TypeScript 7 is installed side by side with the TypeScript 6 compiler API because
 `typescript-eslint` still requires that API:

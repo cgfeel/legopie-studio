@@ -49,6 +49,8 @@ compile them directly; their `dist` builds remain available for other Node consu
 
 ESLint and Prettier replace Biome. The shared ESLint flat configs and TypeScript presets
 are workspace packages, while the tool binaries and versions live at the workspace root.
+Turborepo (`turbo.json`) orchestrates build, lint, typecheck, test, dev, and Storybook
+across the workspace.
 TypeScript 7 provides the native compiler (`typescript7`, `tsc`); the TypeScript 6 API
 compatibility package remains installed as `typescript` for tools that still require the
 compiler API, notably `typescript-eslint`.

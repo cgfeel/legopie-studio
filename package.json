@@ -8,16 +8,16 @@
     "node": ">=24"
   },
   "scripts": {
-    "build": "pnpm -r --if-present run build",
-    "typecheck": "pnpm --filter @legopie/core build && pnpm --filter @legopie/providers build && pnpm -r --if-present run typecheck",
-    "test": "pnpm --filter @legopie/core build && pnpm -r --if-present run test",
-    "lint": "pnpm -r --if-present lint",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "lint": "turbo run lint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "client:dev": "pnpm --filter @legopie/studio dev",
-    "dev": "pnpm --filter @legopie/studio dev",
-    "storybook": "pnpm --filter @legopie/ui storybook",
-    "storybook:build": "pnpm --filter @legopie/ui build-storybook"
+    "dev": "turbo run dev",
+    "storybook": "turbo run storybook",
+    "storybook:build": "turbo run build-storybook"
   },
   "devDependencies": {
     "@legopie/eslint-config": "workspace:*",
@@ -30,6 +30,7 @@
     "tsup": "^9.0.0",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "typescript7": "npm:typescript@^7.1.2",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "turbo": "^2.11.17"
   }
 }
