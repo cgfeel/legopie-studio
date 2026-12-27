@@ -1,0 +1,375 @@
+import { RuleTester } from "eslint"
+import tseslint from "typescript-eslint"
+import { describe, it } from "vitest"
+
+import conventions from "../plugins/conventions.js"
+
+RuleTester.describe = describe
+RuleTester.it = it
+
+const ruleTester = new RuleTester({
+  languageOptions: {
+    parser: tseslint.parser,
+    parserOptions: { ecmaVersion: "latest", sourceType: "module" },
+  },
+})
+
+ruleTester.run(
+  "no-inline-value-exports",
+  conventions.rules["no-inline-value-exports"],
+  {
+    valid: [
+      "const foo = 1\nexport { foo }",
+      "export default function Page() {}",
+      "export default class Page {}",
+      "export interface Foo { bar: string }",
+      "export type Foo = string",
+      "export type { Foo }",
+      "export { type Foo }",
+      'export { foo } from "./foo"',
+      'export * from "./foo"',
+      {
+        code: "export const metadata = {}",
+        options: [{ allowExportNames: ["metadata"] }],
+      },
+      {
+        code: "export async function GET() {}",
+        options: [{ allowExportNames: ["GET"] }],
+      },
+    ],
+    invalid: [
+      {
+        code: "export const foo = 1",
+        errors: [{ messageId: "inline" }],
+      },
+      {
+        code: "export async function foo() {}",
+        errors: [{ messageId: "inline" }],
+      },
+      {
+        code: "export class Foo {}",
+        errors: [{ messageId: "inline" }],
+      },
+      {
+        code: "export enum Kind { A }",
+        errors: [{ messageId: "inline" }],
+      },
+      {
+        code: "export const a = 1, b = 2",
+        errors: [{ messageId: "inline" }],
+      },
+      {
+        code: "export const { foo } = obj",
+        errors: [{ messageId: "inline" }],
+      },
+      {
+        code: "export let foo = 1",
+        errors: [{ messageId: "inline" }],
+      },
+      {
+        code: "export const metadata = {}",
+        errors: [{ messageId: "inline" }],
+      },
+    ],
+  }
+)
+
+ruleTester.run(
+  "sort-export-specifiers",
+  conventions.rules["sort-export-specifiers"],
+  {
+    valid: [
+      "export { a, b }",
+      'export { a, b } from "./foo"',
+      "export type { A, B }",
+      "export { a }",
+      [
+        "const z = 1",
+        "const a = 2",
+        "class Z {}",
+        "class A {}",
+        "function d() {}",
+        "function c() {}",
+        "enum ZKind { A }",
+        "enum AKind { B }",
+        "export { AKind, ZKind, a, z, A, Z, c, d }",
+      ].join("\n"),
+    ],
+    invalid: [
+      {
+        code: "export { b, a }",
+        output: "export { a, b }",
+        errors: [{ messageId: "unsorted" }],
+      },
+      {
+        code: 'export { b, a } from "./foo"',
+        output: 'export { a, b } from "./foo"',
+        errors: [{ messageId: "unsorted" }],
+      },
+      {
+        code: "export type { B, A }",
+        output: "export type { A, B }",
+        errors: [{ messageId: "unsorted" }],
+      },
+      {
+        code: "export { b, a, type C }",
+        output: "export { a, b, type C }",
+        errors: [{ messageId: "unsorted" }],
+      },
+      {
+        code: [
+          "const z = 1",
+          "const a = 2",
+          "class Z {}",
+          "class A {}",
+          "function d() {}",
+          "function c() {}",
+          "enum ZKind { A }",
+          "enum AKind { B }",
+          "export { d, Z, a, ZKind, A, z, AKind, c }",
+        ].join("\n"),
+        output: [
+          "const z = 1",
+          "const a = 2",
+          "class Z {}",
+          "class A {}",
+          "function d() {}",
+          "function c() {}",
+          "enum ZKind { A }",
+          "enum AKind { B }",
+          "export { AKind, ZKind, a, z, A, Z, c, d }",
+        ].join("\n"),
+        errors: [{ messageId: "unsortedGroups" }],
+      },
+      {
+        code: [
+          "const arrow = () => 1",
+          "function fn() {}",
+          "export { fn, arrow }",
+        ].join("\n"),
+        output: [
+          "const arrow = () => 1",
+          "function fn() {}",
+          "export { arrow, fn }",
+        ].join("\n"),
+        errors: [{ messageId: "unsortedGroups" }],
+      },
+      {
+        code: [
+          "const enum Kind { A }",
+          "const value = 1",
+          "export { value, Kind }",
+        ].join("\n"),
+        output: [
+          "const enum Kind { A }",
+          "const value = 1",
+          "export { Kind, value }",
+        ].join("\n"),
+        errors: [{ messageId: "unsortedGroups" }],
+      },
+    ],
+  }
+)
+
+ruleTester.run(
+  "order-module-statements",
+  conventions.rules["order-module-statements"],
+  {
+    valid: [
+      [
+        '"use client"',
+        'import x from "./x"',
+        "const z = 1",
+        "const a = 2",
+        "const enum CE { A }",
+        "let b = 3",
+        "var c = 4",
+        "function zf() {}",
+        "function af() {}",
+        "class ZC {}",
+        "class AC {}",
+        'export * from "./y"',
+        "export { a, z, b, c, af, zf, AC, ZC, CE }",
+        "export default 1",
+        "export interface I { a: string }",
+        "export enum E { A }",
+        "export type T = string",
+        "interface J { b: string }",
+        "enum E2 { B }",
+        "type U = number",
+      ].join("\n"),
+      [
+        '"use client"',
+        'import x from "./x"',
+        "const a = 1",
+        "if (a) {",
+        "  console.log(a)",
+        "}",
+        "export default a",
+      ].join("\n"),
+      [
+        "export const metadata = {}",
+        "export async function GET() {}",
+        "export default function Page() {}",
+      ].join("\n"),
+    ],
+    invalid: [
+      {
+        code: "function f() {}\nconst a = 1",
+        output: "const a = 1\n\nfunction f() {}",
+        errors: [{ messageId: "order" }],
+      },
+      {
+        code: [
+          "const a = 1",
+          "export type T = string",
+          "export default a",
+        ].join("\n"),
+        output: [
+          "const a = 1",
+          "export default a",
+          "export type T = string",
+        ].join("\n\n"),
+        errors: [{ messageId: "order" }],
+      },
+      {
+        code: ["export { a }", 'export * from "./x"'].join("\n"),
+        output: ['export * from "./x"', "export { a }"].join("\n\n"),
+        errors: [{ messageId: "order" }],
+      },
+      {
+        code: ["type T = string", "interface I {}"].join("\n"),
+        output: ["interface I {}", "type T = string"].join("\n\n"),
+        errors: [{ messageId: "order" }],
+      },
+      {
+        code: ["class C {}", "function f() {}"].join("\n"),
+        output: ["function f() {}", "class C {}"].join("\n\n"),
+        errors: [{ messageId: "order" }],
+      },
+      {
+        code: ["const enum CE { A }", "const a = 1"].join("\n"),
+        errors: [{ messageId: "order" }],
+      },
+      {
+        code: ["export default 1", "export {}"].join("\n"),
+        output: ["export {}", "export default 1"].join("\n\n"),
+        errors: [{ messageId: "order" }],
+      },
+      {
+        code: ["type T = string", "interface I {}", "const a = 1"].join("\n"),
+        output: ["const a = 1", "interface I {}", "type T = string"].join(
+          "\n\n"
+        ),
+        errors: [{ messageId: "order" }, { messageId: "order" }],
+      },
+      {
+        code: [
+          'import x from "./x"',
+          "// type comment",
+          "type T = string",
+          "const a = 1",
+        ].join("\n"),
+        output: [
+          'import x from "./x"',
+          "",
+          "const a = 1",
+          "",
+          "// type comment",
+          "type T = string",
+        ].join("\n"),
+        errors: [{ messageId: "order" }],
+      },
+      {
+        code: ["class C {}", "const a = 1"].join("\n"),
+        errors: [{ messageId: "order" }],
+      },
+    ],
+  }
+)
+
+ruleTester.run("max-ternary-depth", conventions.rules["max-ternary-depth"], {
+  valid: [
+    "const value = a ? b : c",
+    "const value = { a: cond ? 1 : 2, b: other ? 3 : 4 }",
+    'type Result<T> = T extends string ? "text" : "other"',
+  ],
+  invalid: [
+    {
+      code: "const value = a ? b : c ? d : e",
+      errors: [{ messageId: "tooDeep", data: { depth: 2, max: 1 } }],
+    },
+    {
+      code: "const value = a ? (b ? c : d) : e",
+      errors: [{ messageId: "tooDeep", data: { depth: 2, max: 1 } }],
+    },
+    {
+      code: "const value = a ? { x: 1 } : { x: b ? 1 : 2 }",
+      errors: [{ messageId: "tooDeep", data: { depth: 2, max: 1 } }],
+    },
+    {
+      code: "const value = (a ? b : c) ? d : e",
+      errors: [{ messageId: "tooDeep", data: { depth: 2, max: 1 } }],
+    },
+    {
+      code: "const value = a ? b : c ? d : e ? f : g",
+      errors: [{ messageId: "tooDeep", data: { depth: 3, max: 1 } }],
+    },
+  ],
+})
+
+ruleTester.run("split-type-imports", conventions.rules["split-type-imports"], {
+  valid: [
+    'import type { Foo } from "./foo"',
+    'import type Foo from "./foo"',
+    'import { Foo } from "./foo"',
+    'import Foo from "./foo"',
+  ],
+  invalid: [
+    {
+      code: 'import { type Foo } from "./foo"',
+      output: 'import type { Foo } from "./foo"',
+      errors: [{ messageId: "convert" }],
+    },
+    {
+      code: 'import { type Foo, type Bar as Baz } from "./foo"',
+      output: 'import type { Foo, Bar as Baz } from "./foo"',
+      errors: [{ messageId: "convert" }],
+    },
+    {
+      code: 'import { value, type Foo } from "./foo"',
+      output: [
+        'import type { Foo } from "./foo"',
+        'import { value } from "./foo"',
+      ].join("\n"),
+      errors: [{ messageId: "split" }],
+    },
+    {
+      code: 'import Foo, { type Bar, baz } from "./foo"',
+      output: [
+        'import type { Bar } from "./foo"',
+        'import Foo, { baz } from "./foo"',
+      ].join("\n"),
+      errors: [{ messageId: "split" }],
+    },
+    {
+      code: 'import Foo, { type Bar } from "./foo"',
+      output: [
+        'import type { Bar } from "./foo"',
+        'import Foo from "./foo"',
+      ].join("\n"),
+      errors: [{ messageId: "split" }],
+    },
+    {
+      code: [
+        "import {",
+        "  value,",
+        "  // keep this comment",
+        "  type Foo,",
+        '} from "./foo"',
+      ].join("\n"),
+      output: null,
+      errors: [{ messageId: "split" }],
+    },
+  ],
+})
