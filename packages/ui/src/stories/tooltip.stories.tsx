@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite"
-
 import { Button } from "../components/button"
 import { Tooltip, TooltipContent, TooltipTrigger } from "../components/tooltip"
+
+import type { Meta, StoryObj } from "@storybook/react-vite"
 
 const meta = {
   title: "UI/Tooltip",
@@ -9,10 +9,7 @@ const meta = {
   tags: ["autodocs"],
 } satisfies Meta<typeof Tooltip>
 
-export default meta
-type Story = StoryObj<typeof meta>
-
-export const Default: Story = {
+const Default: Story = {
   render: () => (
     <Tooltip>
       <TooltipTrigger render={<Button variant="outline">Hover me</Button>} />
@@ -20,3 +17,8 @@ export const Default: Story = {
     </Tooltip>
   ),
 }
+
+export { Default }
+
+export default meta
+type Story = StoryObj<typeof meta>

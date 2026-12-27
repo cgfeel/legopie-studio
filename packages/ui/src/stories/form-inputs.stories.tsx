@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/react-vite"
-
 import { Input } from "../components/input"
 import { Label } from "../components/label"
 import { Textarea } from "../components/textarea"
+
+import type { Meta, StoryObj } from "@storybook/react-vite"
 
 const meta = {
   title: "UI/Form inputs",
@@ -10,10 +10,7 @@ const meta = {
   tags: ["autodocs"],
 } satisfies Meta<typeof Input>
 
-export default meta
-type Story = StoryObj<typeof meta>
-
-export const Default: Story = {
+const Default: Story = {
   render: () => (
     <div className="grid w-80 gap-4">
       <div className="grid gap-2">
@@ -30,3 +27,8 @@ export const Default: Story = {
     </div>
   ),
 }
+
+export { Default }
+
+export default meta
+type Story = StoryObj<typeof meta>

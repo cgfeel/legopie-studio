@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite"
-
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/tabs"
+
+import type { Meta, StoryObj } from "@storybook/react-vite"
 
 const meta = {
   title: "UI/Tabs",
@@ -8,10 +8,7 @@ const meta = {
   tags: ["autodocs"],
 } satisfies Meta<typeof Tabs>
 
-export default meta
-type Story = StoryObj<typeof meta>
-
-export const Default: Story = {
+const Default: Story = {
   render: () => (
     <Tabs defaultValue="image" className="w-80">
       <TabsList>
@@ -23,3 +20,8 @@ export const Default: Story = {
     </Tabs>
   ),
 }
+
+export { Default }
+
+export default meta
+type Story = StoryObj<typeof meta>

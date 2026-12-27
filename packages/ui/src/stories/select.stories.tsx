@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from "@storybook/react-vite"
-
 import {
   Select,
   SelectContent,
@@ -8,6 +6,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../components/select"
+
+import type { Meta, StoryObj } from "@storybook/react-vite"
 
 const items = [
   { label: "Qwen-Image 3.0", value: "qwen-image-3.0" },
@@ -20,10 +20,7 @@ const meta = {
   tags: ["autodocs"],
 } satisfies Meta<typeof Select>
 
-export default meta
-type Story = StoryObj<typeof meta>
-
-export const Default: Story = {
+const Default: Story = {
   render: () => (
     <Select items={items} defaultValue="qwen-image-3.0">
       <SelectTrigger className="w-64">
@@ -41,3 +38,8 @@ export const Default: Story = {
     </Select>
   ),
 }
+
+export { Default }
+
+export default meta
+type Story = StoryObj<typeof meta>

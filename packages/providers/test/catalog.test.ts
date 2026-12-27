@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest"
-
 import { alibabaModels } from "../src"
 
 describe("alibaba model catalog", () => {

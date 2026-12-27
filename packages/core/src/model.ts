@@ -1,22 +1,29 @@
-export const mediaKinds = ["image", "video"] as const
+const mediaKinds = ["image", "video"] as const
 
-export type MediaKind = (typeof mediaKinds)[number]
+function makeModelId(provider: string, model: string): ModelId {
+  if (provider.trim() === "" || provider.includes("/")) {
+    throw new Error(`Invalid provider name: ${provider}`)
+  }
+  if (model.trim() === "" || model.includes("/")) {
+    throw new Error(`Invalid model name: ${model}`)
+  }
+  return `${provider}/${model}`
+}
 
-export type MediaOperation =
-  | "image.text-to-image"
-  | "image.image-to-image"
-  | "image.edit"
-  | "video.text-to-video"
-  | "video.image-to-video"
-  | "video.reference-to-video"
-  | "video.edit"
+function parseModelId(id: string): { provider: string; model: string } {
+  const separator = id.indexOf("/")
+  if (separator <= 0 || separator === id.length - 1) {
+    throw new Error(`Invalid model id: ${id}`)
+  }
+  const provider = id.slice(0, separator)
+  const model = id.slice(separator + 1)
+  if (provider.includes("/") || model.includes("/")) {
+    throw new Error(`Invalid model id: ${id}`)
+  }
+  return { provider, model }
+}
 
-/**
- * Model ids follow Magpie's `{provider}/{model}` convention. The provider is
- * part of the id, so the same upstream model can be exposed by a direct
- * provider and by a gateway under two different ids.
- */
-export type ModelId = `${string}/${string}`
+export { mediaKinds, makeModelId, parseModelId }
 
 export interface ModelParameterOption {
   value: string
@@ -65,25 +72,20 @@ export interface ModelDescriptor {
   description?: string
 }
 
-export function makeModelId(provider: string, model: string): ModelId {
-  if (provider.trim() === "" || provider.includes("/")) {
-    throw new Error(`Invalid provider name: ${provider}`)
-  }
-  if (model.trim() === "" || model.includes("/")) {
-    throw new Error(`Invalid model name: ${model}`)
-  }
-  return `${provider}/${model}`
-}
+export type MediaKind = (typeof mediaKinds)[number]
 
-export function parseModelId(id: string): { provider: string; model: string } {
-  const separator = id.indexOf("/")
-  if (separator <= 0 || separator === id.length - 1) {
-    throw new Error(`Invalid model id: ${id}`)
-  }
-  const provider = id.slice(0, separator)
-  const model = id.slice(separator + 1)
-  if (provider.includes("/") || model.includes("/")) {
-    throw new Error(`Invalid model id: ${id}`)
-  }
-  return { provider, model }
-}
+export type MediaOperation =
+  | "image.text-to-image"
+  | "image.image-to-image"
+  | "image.edit"
+  | "video.text-to-video"
+  | "video.image-to-video"
+  | "video.reference-to-video"
+  | "video.edit"
+
+/**
+ * Model ids follow Magpie's `{provider}/{model}` convention. The provider is
+ * part of the id, so the same upstream model can be exposed by a direct
+ * provider and by a gateway under two different ids.
+ */
+export type ModelId = `${string}/${string}`

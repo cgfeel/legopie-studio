@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from "vitest"
-
 import { AlibabaImageModel } from "../src"
 
 const pixel = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10])

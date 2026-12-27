@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/react-vite"
-
 import { Separator } from "../components/separator"
 import { Skeleton } from "../components/skeleton"
 import { Spinner } from "../components/spinner"
+
+import type { Meta, StoryObj } from "@storybook/react-vite"
 
 const meta = {
   title: "UI/Feedback",
@@ -10,10 +10,7 @@ const meta = {
   tags: ["autodocs"],
 } satisfies Meta<typeof Spinner>
 
-export default meta
-type Story = StoryObj<typeof meta>
-
-export const Default: Story = {
+const Default: Story = {
   render: () => (
     <div className="grid w-72 gap-4">
       <div className="flex items-center gap-2">
@@ -26,3 +23,8 @@ export const Default: Story = {
     </div>
   ),
 }
+
+export { Default }
+
+export default meta
+type Story = StoryObj<typeof meta>

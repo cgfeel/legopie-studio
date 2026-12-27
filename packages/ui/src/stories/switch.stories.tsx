@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite"
-
 import { Label } from "../components/label"
 import { Switch } from "../components/switch"
+
+import type { Meta, StoryObj } from "@storybook/react-vite"
 
 const meta = {
   title: "UI/Switch",
@@ -9,10 +9,7 @@ const meta = {
   tags: ["autodocs"],
 } satisfies Meta<typeof Switch>
 
-export default meta
-type Story = StoryObj<typeof meta>
-
-export const Default: Story = {
+const Default: Story = {
   render: () => (
     <div className="flex items-center gap-3">
       <Switch id="gateway-enabled" defaultChecked />
@@ -20,3 +17,8 @@ export const Default: Story = {
     </div>
   ),
 }
+
+export { Default }
+
+export default meta
+type Story = StoryObj<typeof meta>

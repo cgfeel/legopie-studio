@@ -1,6 +1,7 @@
-import type { StorybookConfig } from "@storybook/react-vite"
 import tailwindcss from "@tailwindcss/vite"
 import { mergeConfig } from "vite"
+
+import type { StorybookConfig } from "@storybook/react-vite"
 
 const config: StorybookConfig = {
   // Stories live under src/ so the Tailwind @source glob sees their classes.

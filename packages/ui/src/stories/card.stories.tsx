@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from "@storybook/react-vite"
-
 import { Button } from "../components/button"
 import {
   Card,
@@ -10,16 +8,15 @@ import {
   CardTitle,
 } from "../components/card"
 
+import type { Meta, StoryObj } from "@storybook/react-vite"
+
 const meta = {
   title: "UI/Card",
   component: Card,
   tags: ["autodocs"],
 } satisfies Meta<typeof Card>
 
-export default meta
-type Story = StoryObj<typeof meta>
-
-export const Default: Story = {
+const Default: Story = {
   render: () => (
     <Card className="w-80">
       <CardHeader>
@@ -35,3 +32,8 @@ export const Default: Story = {
     </Card>
   ),
 }
+
+export { Default }
+
+export default meta
+type Story = StoryObj<typeof meta>

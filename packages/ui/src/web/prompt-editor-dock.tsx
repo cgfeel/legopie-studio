@@ -1,20 +1,17 @@
 "use client"
 
-import { useEffect, useRef, type FC, type PropsWithChildren } from "react"
-
+import { useEffect, useRef } from "react"
 import { cn } from "../lib/utils"
 import { usePromptEditorContext } from "./prompt-editor-context"
 
-interface PromptEditorDockProps {
-  className?: string
-}
+import type { FC, PropsWithChildren } from "react"
 
 /**
  * The fixed bottom display area. It only observes the registered inline editor
  * and decides whether the docked editor is mounted; the editor itself owns the
  * compact/expanded presentation.
  */
-export const PromptEditorDock: FC<PropsWithChildren<PromptEditorDockProps>> = ({
+const PromptEditorDock: FC<PropsWithChildren<PromptEditorDockProps>> = ({
   children,
   className,
 }) => {
@@ -94,4 +91,10 @@ export const PromptEditorDock: FC<PropsWithChildren<PromptEditorDockProps>> = ({
       {children}
     </div>
   )
+}
+
+export { PromptEditorDock }
+
+interface PromptEditorDockProps {
+  className?: string
 }

@@ -1,30 +1,11 @@
+import { z } from "zod"
+
 import type {
   ImageModelV4,
   ImageModelV4CallOptions,
+  ImageModelV4File,
   ImageModelV4Result,
 } from "@ai-sdk/provider"
-import { z } from "zod"
-
-type FetchLike = typeof fetch
-
-export interface AlibabaImageModelConfig {
-  provider?: string
-  baseURL: string
-  apiKey: string
-  headers?: Record<string, string>
-  fetch?: FetchLike
-}
-
-export interface AlibabaImageModelOptions {
-  negativePrompt?: string
-  promptExtend?: boolean
-  promptExtendModel?: "direct" | "agent"
-  enableThinking?: boolean
-  watermark?: boolean
-  size?: string
-  n?: number
-  seed?: number
-}
 
 const imageResponseSchema = z.object({
   request_id: z.string().optional(),
@@ -52,7 +33,118 @@ const imageResponseSchema = z.object({
     .optional(),
 })
 
-export class AlibabaImageModel implements ImageModelV4 {
+function buildImageBody(
+  modelId: string,
+  prompt: string | undefined,
+  images: Array<{ image: string }>,
+  options: ImageModelV4CallOptions,
+  alibabaOptions: AlibabaImageModelOptions
+) {
+  const parameters: Record<string, unknown> = {
+    n: options.n ?? alibabaOptions.n,
+    seed: options.seed ?? alibabaOptions.seed,
+    size: convertSize(options.size ?? alibabaOptions.size),
+    enable_thinking: alibabaOptions.enableThinking,
+    negative_prompt: alibabaOptions.negativePrompt,
+    prompt_extend: alibabaOptions.promptExtend,
+    prompt_extend_model: alibabaOptions.promptExtendModel,
+    watermark: alibabaOptions.watermark,
+  }
+  for (const [key, value] of Object.entries(parameters)) {
+    if (value === undefined) delete parameters[key]
+  }
+
+  return {
+    model: modelId,
+    input: {
+      messages: [
+        {
+          role: "user",
+          content: [{ text: prompt ?? "" }, ...images],
+        },
+      ],
+    },
+    parameters,
+  }
+}
+
+function parseImageOptions(
+  providerOptions: ImageModelV4CallOptions["providerOptions"]
+): AlibabaImageModelOptions {
+  const raw = providerOptions?.alibaba
+  if (raw == null) return {}
+  const object = raw as Record<string, unknown>
+
+  return {
+    negativePrompt: stringOption(object, "negativePrompt", "negative_prompt"),
+    promptExtend: booleanOption(object, "promptExtend", "prompt_extend"),
+    promptExtendModel: promptExtendModelOption(object),
+    enableThinking: booleanOption(object, "enableThinking", "enable_thinking"),
+    watermark: booleanOption(object, "watermark", "watermark"),
+    size: typeof object.size === "string" ? object.size : undefined,
+    n: typeof object.n === "number" ? object.n : undefined,
+    seed: typeof object.seed === "number" ? object.seed : undefined,
+  }
+}
+
+function stringOption(
+  object: Record<string, unknown>,
+  primary: string,
+  fallback: string
+): string | undefined {
+  const value = object[primary] ?? object[fallback]
+  return typeof value === "string" ? value : undefined
+}
+
+function booleanOption(
+  object: Record<string, unknown>,
+  primary: string,
+  fallback: string
+): boolean | undefined {
+  const value = object[primary] ?? object[fallback]
+  return typeof value === "boolean" ? value : undefined
+}
+
+function promptExtendModelOption(
+  object: Record<string, unknown>
+): "direct" | "agent" | undefined {
+  const value = object.promptExtendModel ?? object.prompt_extend_model
+  return value === "direct" || value === "agent" ? value : undefined
+}
+
+function convertSize(size: string | undefined): string | undefined {
+  return size?.replace(/(\d+)x(\d+)/, "$1*$2")
+}
+
+function bytesToBase64(bytes: Uint8Array): string {
+  return Buffer.from(bytes).toString("base64")
+}
+
+function trimTrailingSlash(url: string): string {
+  return url.replace(/\/+$/, "")
+}
+
+function imageSource(file: ImageModelV4File): string {
+  if (file.type === "url") return file.url
+  if (typeof file.data === "string") return file.data
+
+  return `data:${file.mediaType};base64,${bytesToBase64(file.data)}`
+}
+
+async function errorMessage(
+  response: Response,
+  prefix: string
+): Promise<string> {
+  const body = await response.text()
+  try {
+    const json = JSON.parse(body) as { message?: string; code?: string }
+    return `${prefix} (${response.status}): ${json.message ?? json.code ?? body}`
+  } catch {
+    return `${prefix} (${response.status}): ${body.slice(0, 500)}`
+  }
+}
+
+class AlibabaImageModel implements ImageModelV4 {
   readonly specificationVersion = "v4" as const
   readonly provider: string
   readonly supportsFileInputs = true
@@ -100,16 +192,9 @@ export class AlibabaImageModel implements ImageModelV4 {
     }
 
     const alibabaOptions = parseImageOptions(options.providerOptions)
-    const images = files.slice(0, 3).map((file) =>
-      file.type === "url"
-        ? { image: file.url }
-        : {
-            image:
-              typeof file.data === "string"
-                ? file.data
-                : `data:${file.mediaType};base64,${bytesToBase64(file.data)}`,
-          }
-    )
+    const images = files
+      .slice(0, 3)
+      .map((file) => ({ image: imageSource(file) }))
 
     const response = await (this.config.fetch ?? fetch)(
       `${trimTrailingSlash(this.config.baseURL)}/api/v1/services/aigc/multimodal-generation/generation`,
@@ -207,106 +292,25 @@ export class AlibabaImageModel implements ImageModelV4 {
   }
 }
 
-function buildImageBody(
-  modelId: string,
-  prompt: string | undefined,
-  images: Array<{ image: string }>,
-  options: ImageModelV4CallOptions,
-  alibabaOptions: AlibabaImageModelOptions
-) {
-  const parameters: Record<string, unknown> = {
-    n: options.n ?? alibabaOptions.n,
-    seed: options.seed ?? alibabaOptions.seed,
-    size: convertSize(options.size ?? alibabaOptions.size),
-    enable_thinking: alibabaOptions.enableThinking,
-    negative_prompt: alibabaOptions.negativePrompt,
-    prompt_extend: alibabaOptions.promptExtend,
-    prompt_extend_model: alibabaOptions.promptExtendModel,
-    watermark: alibabaOptions.watermark,
-  }
-  for (const [key, value] of Object.entries(parameters)) {
-    if (value === undefined) delete parameters[key]
-  }
+export { AlibabaImageModel }
 
-  return {
-    model: modelId,
-    input: {
-      messages: [
-        {
-          role: "user",
-          content: [{ text: prompt ?? "" }, ...images],
-        },
-      ],
-    },
-    parameters,
-  }
+export interface AlibabaImageModelConfig {
+  provider?: string
+  baseURL: string
+  apiKey: string
+  headers?: Record<string, string>
+  fetch?: FetchLike
 }
 
-function parseImageOptions(
-  providerOptions: ImageModelV4CallOptions["providerOptions"]
-): AlibabaImageModelOptions {
-  const raw = providerOptions?.alibaba
-  if (raw == null) return {}
-  const object = raw as Record<string, unknown>
-
-  return {
-    negativePrompt: stringOption(object, "negativePrompt", "negative_prompt"),
-    promptExtend: booleanOption(object, "promptExtend", "prompt_extend"),
-    promptExtendModel: promptExtendModelOption(object),
-    enableThinking: booleanOption(object, "enableThinking", "enable_thinking"),
-    watermark: booleanOption(object, "watermark", "watermark"),
-    size: typeof object.size === "string" ? object.size : undefined,
-    n: typeof object.n === "number" ? object.n : undefined,
-    seed: typeof object.seed === "number" ? object.seed : undefined,
-  }
+export interface AlibabaImageModelOptions {
+  negativePrompt?: string
+  promptExtend?: boolean
+  promptExtendModel?: "direct" | "agent"
+  enableThinking?: boolean
+  watermark?: boolean
+  size?: string
+  n?: number
+  seed?: number
 }
 
-function stringOption(
-  object: Record<string, unknown>,
-  primary: string,
-  fallback: string
-): string | undefined {
-  const value = object[primary] ?? object[fallback]
-  return typeof value === "string" ? value : undefined
-}
-
-function booleanOption(
-  object: Record<string, unknown>,
-  primary: string,
-  fallback: string
-): boolean | undefined {
-  const value = object[primary] ?? object[fallback]
-  return typeof value === "boolean" ? value : undefined
-}
-
-function promptExtendModelOption(
-  object: Record<string, unknown>
-): "direct" | "agent" | undefined {
-  const value = object.promptExtendModel ?? object.prompt_extend_model
-  return value === "direct" || value === "agent" ? value : undefined
-}
-
-function convertSize(size: string | undefined): string | undefined {
-  return size?.replace(/(\d+)x(\d+)/, "$1*$2")
-}
-
-function bytesToBase64(bytes: Uint8Array): string {
-  return Buffer.from(bytes).toString("base64")
-}
-
-function trimTrailingSlash(url: string): string {
-  return url.replace(/\/+$/, "")
-}
-
-async function errorMessage(
-  response: Response,
-  prefix: string
-): Promise<string> {
-  const body = await response.text()
-  try {
-    const json = JSON.parse(body) as { message?: string; code?: string }
-    return `${prefix} (${response.status}): ${json.message ?? json.code ?? body}`
-  } catch {
-    return `${prefix} (${response.status}): ${body.slice(0, 500)}`
-  }
-}
+type FetchLike = typeof fetch

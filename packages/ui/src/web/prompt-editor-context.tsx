@@ -1,53 +1,22 @@
 "use client"
 
-import {
-  createContext,
-  useContext,
-  useMemo,
-  useState,
-  type Dispatch,
-  type FC,
-  type PropsWithChildren,
-  type SetStateAction,
-} from "react"
+import { createContext, useContext, useMemo, useState } from "react"
 
 import type {
   PromptEditorKind,
   PromptEditorMode,
 } from "./prompt-editor-surface"
+import type { Dispatch, FC, PropsWithChildren, SetStateAction } from "react"
 
-export interface PromptEditorValue {
-  kind: PromptEditorKind
-  mode: PromptEditorMode
-  prompt: string
-}
-
-export const DEFAULT_PROMPT_EDITOR_VALUE: PromptEditorValue = {
+const DEFAULT_PROMPT_EDITOR_VALUE: PromptEditorValue = {
   kind: "video",
   mode: "text",
   prompt: "",
 }
 
-interface PromptEditorContextValue {
-  value: PromptEditorValue
-  setValue: Dispatch<SetStateAction<PromptEditorValue>>
-  dockVisible: boolean
-  setDockVisible: Dispatch<SetStateAction<boolean>>
-  target: HTMLElement | null
-  setTarget: Dispatch<SetStateAction<HTMLElement | null>>
-}
-
 const PromptEditorContext = createContext<PromptEditorContextValue | null>(null)
 
-export function usePromptEditorContext() {
-  return useContext(PromptEditorContext)
-}
-
-interface PromptEditorProviderProps {
-  defaultValue?: PromptEditorValue
-}
-
-export const PromptEditorProvider: FC<
+const PromptEditorProvider: FC<
   PropsWithChildren<PromptEditorProviderProps>
 > = ({ children, defaultValue = DEFAULT_PROMPT_EDITOR_VALUE }) => {
   const [value, setValue] = useState(defaultValue)
@@ -70,4 +39,33 @@ export const PromptEditorProvider: FC<
       {children}
     </PromptEditorContext.Provider>
   )
+}
+
+function usePromptEditorContext() {
+  return useContext(PromptEditorContext)
+}
+
+export {
+  DEFAULT_PROMPT_EDITOR_VALUE,
+  PromptEditorProvider,
+  usePromptEditorContext,
+}
+
+export interface PromptEditorValue {
+  kind: PromptEditorKind
+  mode: PromptEditorMode
+  prompt: string
+}
+
+interface PromptEditorContextValue {
+  value: PromptEditorValue
+  setValue: Dispatch<SetStateAction<PromptEditorValue>>
+  dockVisible: boolean
+  setDockVisible: Dispatch<SetStateAction<boolean>>
+  target: HTMLElement | null
+  setTarget: Dispatch<SetStateAction<HTMLElement | null>>
+}
+
+interface PromptEditorProviderProps {
+  defaultValue?: PromptEditorValue
 }

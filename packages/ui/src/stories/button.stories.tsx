@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite"
-
 import { Button } from "../components/button"
+
+import type { Meta, StoryObj } from "@storybook/react-vite"
 
 const meta = {
   title: "UI/Button",
@@ -37,12 +37,9 @@ const meta = {
   },
 } satisfies Meta<typeof Button>
 
-export default meta
-type Story = StoryObj<typeof meta>
+const Default: Story = {}
 
-export const Default: Story = {}
-
-export const Variants: Story = {
+const Variants: Story = {
   render: () => (
     <div className="flex flex-wrap items-center gap-3">
       <Button variant="default">Generate</Button>
@@ -55,8 +52,13 @@ export const Variants: Story = {
   ),
 }
 
-export const Disabled: Story = {
+const Disabled: Story = {
   args: {
     disabled: true,
   },
 }
+
+export { Default, Disabled, Variants }
+
+export default meta
+type Story = StoryObj<typeof meta>

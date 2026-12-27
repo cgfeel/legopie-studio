@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from "@storybook/react-vite"
-
 import { Button } from "../components/button"
 import {
   Dialog,
@@ -11,16 +9,15 @@ import {
   DialogTrigger,
 } from "../components/dialog"
 
+import type { Meta, StoryObj } from "@storybook/react-vite"
+
 const meta = {
   title: "UI/Dialog",
   component: Dialog,
   tags: ["autodocs"],
 } satisfies Meta<typeof Dialog>
 
-export default meta
-type Story = StoryObj<typeof meta>
-
-export const Default: Story = {
+const Default: Story = {
   render: () => (
     <Dialog>
       <DialogTrigger render={<Button>Open provider dialog</Button>} />
@@ -38,3 +35,8 @@ export const Default: Story = {
     </Dialog>
   ),
 }
+
+export { Default }
+
+export default meta
+type Story = StoryObj<typeof meta>

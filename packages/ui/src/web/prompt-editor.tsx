@@ -1,32 +1,22 @@
 "use client"
 
-import {
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type FormEvent,
-  type MouseEvent,
-} from "react"
-
+import { useEffect, useId, useRef, useState } from "react"
 import { cn, tv } from "../lib/utils"
 import {
   DEFAULT_PROMPT_EDITOR_VALUE,
   usePromptEditorContext,
-  type PromptEditorValue,
 } from "./prompt-editor-context"
 import {
   PromptEditorMediaRail,
   PromptEditorSurface,
-  type PromptEditorKind,
-  type PromptEditorMode,
 } from "./prompt-editor-surface"
 
-export type {
+import type { PromptEditorValue } from "./prompt-editor-context"
+import type {
   PromptEditorKind,
   PromptEditorMode,
 } from "./prompt-editor-surface"
-export type { PromptEditorValue } from "./prompt-editor-context"
+import type { FormEvent, MouseEvent } from "react"
 
 const VIDEO_SETTINGS = "720p · 16:9 · 5s · 1"
 const IMAGE_SETTINGS = "1024 × 1024 · 1"
@@ -60,30 +50,13 @@ const dockPanel = tv({
   defaultVariants: { expanded: false },
 })
 
-export interface PromptEditorDraft {
-  kind: PromptEditorKind
-  mode: PromptEditorMode
-  model: string
-  prompt: string
-}
-
-export interface PromptEditorProps {
-  className?: string
-  imageModel?: string
-  videoModel?: string
-  presentation?: "inline" | "docked"
-  defaultValue?: PromptEditorValue
-  inert?: boolean
-  onSubmit?: (draft: PromptEditorDraft) => void
-}
-
 /**
  * The prompt editor itself. Render it inline for the upper editor, or use the
  * "docked" presentation inside the separate fixed display area. Sharing draft
  * state between those two mounts is handled by PromptEditorProvider; this
  * component never creates a second copy by itself.
  */
-export function PromptEditor({
+function PromptEditor({
   className,
   imageModel = "Qwen-Image 3.0",
   videoModel = "Wan 3.0 Video Prime",
@@ -292,3 +265,28 @@ export function PromptEditor({
     </form>
   )
 }
+
+export { PromptEditor }
+
+export interface PromptEditorDraft {
+  kind: PromptEditorKind
+  mode: PromptEditorMode
+  model: string
+  prompt: string
+}
+
+export interface PromptEditorProps {
+  className?: string
+  imageModel?: string
+  videoModel?: string
+  presentation?: "inline" | "docked"
+  defaultValue?: PromptEditorValue
+  inert?: boolean
+  onSubmit?: (draft: PromptEditorDraft) => void
+}
+
+export type {
+  PromptEditorKind,
+  PromptEditorMode,
+} from "./prompt-editor-surface"
+export type { PromptEditorValue } from "./prompt-editor-context"

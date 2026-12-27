@@ -1,7 +1,8 @@
-import type { Preview } from "@storybook/react-vite"
 import { createElement } from "react"
-
 import { TooltipProvider } from "../src/components/tooltip"
+
+import type { Preview } from "@storybook/react-vite"
+
 import "../src/styles/globals.css"
 
 // The app renders with the dark class in its root layout; keep stories in the

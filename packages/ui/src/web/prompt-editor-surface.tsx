@@ -1,6 +1,5 @@
 "use client"
 
-import type { RefObject, ReactNode } from "react"
 import {
   ArrowUp,
   AudioLines,
@@ -15,30 +14,13 @@ import {
   Plus,
   RotateCcw,
   TypeIcon,
-  type LucideIcon,
 } from "lucide-react"
-
 import { Button } from "../components/button"
 import { Textarea } from "../components/textarea"
 import { cn, tv } from "../lib/utils"
 
-export type PromptEditorKind = "video" | "image"
-
-export type PromptEditorMode =
-  "text" | "reference" | "first-last" | "template" | "edit"
-
-interface PromptEditorModeOption {
-  id: PromptEditorMode
-  label: string
-  icon: LucideIcon
-}
-
-interface PromptEditorKindOption {
-  id: "video" | "image" | "audio" | "agent"
-  label: string
-  icon: LucideIcon
-  disabled?: boolean
-}
+import type { LucideIcon } from "lucide-react"
+import type { ReactNode, RefObject } from "react"
 
 const VIDEO_MODES: PromptEditorModeOption[] = [
   { id: "text", label: "Text", icon: TypeIcon },
@@ -193,11 +175,6 @@ const modeTab = tv({
   defaultVariants: { active: false },
 })
 
-interface MediaKindButtonsProps {
-  kind: PromptEditorKind
-  onSelect: (kind: PromptEditorKind) => void
-}
-
 function MediaKindButtons({ kind, onSelect }: MediaKindButtonsProps) {
   return (
     <>
@@ -231,13 +208,6 @@ function MediaKindButtons({ kind, onSelect }: MediaKindButtonsProps) {
   )
 }
 
-interface PromptModeTabsProps {
-  kind: PromptEditorKind
-  mode: PromptEditorMode
-  className?: string
-  onSelect: (mode: PromptEditorMode) => void
-}
-
 function PromptModeTabs({
   kind,
   mode,
@@ -266,10 +236,6 @@ function PromptModeTabs({
   )
 }
 
-interface PromptGenerateButtonProps {
-  disabled: boolean
-}
-
 function PromptGenerateButton({ disabled }: PromptGenerateButtonProps) {
   return (
     <Button
@@ -284,18 +250,7 @@ function PromptGenerateButton({ disabled }: PromptGenerateButtonProps) {
   )
 }
 
-/**
- * The media rail column. Inline it reserves the left edge of the composer;
- * docked it is the reveal layer beside the docked bar.
- */
-export interface PromptEditorMediaRailProps {
-  variant: "inline" | "docked"
-  expanded: boolean
-  kind: PromptEditorKind
-  onSelect: (kind: PromptEditorKind) => void
-}
-
-export function PromptEditorMediaRail({
+function PromptEditorMediaRail({
   variant,
   expanded,
   kind,
@@ -333,31 +288,7 @@ export function PromptEditorMediaRail({
   )
 }
 
-/**
- * The shared composer body used by both the in-flow editor and the dock. The
- * inline and docked wrappers differ, but the prompt, mode, meta, and toolbar
- * markup is implemented here once.
- */
-export interface PromptEditorSurfaceProps {
-  variant: "inline" | "docked"
-  expanded: boolean
-  locked: boolean
-  kind: PromptEditorKind
-  mode: PromptEditorMode
-  prompt: string
-  model: string
-  settings: string
-  promptId: string
-  promptRef?: RefObject<HTMLTextAreaElement | null>
-  onModeSelect: (mode: PromptEditorMode) => void
-  onPromptChange: (value: string) => void
-  onPromptClear: () => void
-  onAddMedia: () => void
-  onFocusPrompt?: () => void
-  onCollapse?: () => void
-}
-
-export function PromptEditorSurface({
+function PromptEditorSurface({
   variant,
   expanded,
   locked,
@@ -516,4 +447,75 @@ export function PromptEditorSurface({
       {body}
     </>
   )
+}
+
+export { PromptEditorMediaRail, PromptEditorSurface }
+
+/**
+ * The media rail column. Inline it reserves the left edge of the composer;
+ * docked it is the reveal layer beside the docked bar.
+ */
+export interface PromptEditorMediaRailProps {
+  variant: "inline" | "docked"
+  expanded: boolean
+  kind: PromptEditorKind
+  onSelect: (kind: PromptEditorKind) => void
+}
+
+/**
+ * The shared composer body used by both the in-flow editor and the dock. The
+ * inline and docked wrappers differ, but the prompt, mode, meta, and toolbar
+ * markup is implemented here once.
+ */
+export interface PromptEditorSurfaceProps {
+  variant: "inline" | "docked"
+  expanded: boolean
+  locked: boolean
+  kind: PromptEditorKind
+  mode: PromptEditorMode
+  prompt: string
+  model: string
+  settings: string
+  promptId: string
+  promptRef?: RefObject<HTMLTextAreaElement | null>
+  onModeSelect: (mode: PromptEditorMode) => void
+  onPromptChange: (value: string) => void
+  onPromptClear: () => void
+  onAddMedia: () => void
+  onFocusPrompt?: () => void
+  onCollapse?: () => void
+}
+
+export type PromptEditorKind = "video" | "image"
+
+export type PromptEditorMode =
+  "text" | "reference" | "first-last" | "template" | "edit"
+
+interface PromptEditorModeOption {
+  id: PromptEditorMode
+  label: string
+  icon: LucideIcon
+}
+
+interface PromptEditorKindOption {
+  id: "video" | "image" | "audio" | "agent"
+  label: string
+  icon: LucideIcon
+  disabled?: boolean
+}
+
+interface MediaKindButtonsProps {
+  kind: PromptEditorKind
+  onSelect: (kind: PromptEditorKind) => void
+}
+
+interface PromptModeTabsProps {
+  kind: PromptEditorKind
+  mode: PromptEditorMode
+  className?: string
+  onSelect: (mode: PromptEditorMode) => void
+}
+
+interface PromptGenerateButtonProps {
+  disabled: boolean
 }

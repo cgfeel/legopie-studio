@@ -1,11 +1,10 @@
-import type { Meta, StoryObj } from "@storybook/react-vite"
 import { waitFor } from "storybook/test"
-
-import type { ComponentProps } from "react"
-
 import { PromptEditor } from "../web/prompt-editor"
 import { PromptEditorProvider } from "../web/prompt-editor-context"
 import { PromptEditorDock } from "../web/prompt-editor-dock"
+
+import type { Meta, StoryObj } from "@storybook/react-vite"
+import type { ComponentProps } from "react"
 
 const meta = {
   title: "Web/PromptEditor",
@@ -17,27 +16,9 @@ const meta = {
   },
 } satisfies Meta<typeof PromptEditor>
 
-export default meta
-type Story = StoryObj<typeof meta>
+const Default: Story = {}
 
-function DockablePromptEditor(args: ComponentProps<typeof PromptEditor>) {
-  return (
-    <PromptEditorProvider>
-      <div className="min-h-[180vh]">
-        <div className="mx-auto w-full max-w-5xl px-6 pt-16">
-          <PromptEditor {...args} />
-        </div>
-      </div>
-      <PromptEditorDock>
-        <PromptEditor {...args} presentation="docked" />
-      </PromptEditorDock>
-    </PromptEditorProvider>
-  )
-}
-
-export const Default: Story = {}
-
-export const Docked: Story = {
+const Docked: Story = {
   tags: ["!autodocs"],
   parameters: {
     layout: "fullscreen",
@@ -58,7 +39,7 @@ export const Docked: Story = {
   },
 }
 
-export const Expanded: Story = {
+const Expanded: Story = {
   tags: ["!autodocs"],
   parameters: {
     layout: "fullscreen",
@@ -87,3 +68,23 @@ export const Expanded: Story = {
     })
   },
 }
+
+function DockablePromptEditor(args: ComponentProps<typeof PromptEditor>) {
+  return (
+    <PromptEditorProvider>
+      <div className="min-h-[180vh]">
+        <div className="mx-auto w-full max-w-5xl px-6 pt-16">
+          <PromptEditor {...args} />
+        </div>
+      </div>
+      <PromptEditorDock>
+        <PromptEditor {...args} presentation="docked" />
+      </PromptEditorDock>
+    </PromptEditorProvider>
+  )
+}
+
+export { Default, Docked, Expanded }
+
+export default meta
+type Story = StoryObj<typeof meta>

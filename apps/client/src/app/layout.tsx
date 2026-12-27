@@ -1,10 +1,10 @@
+import { TooltipProvider } from "@legopie/ui/components/tooltip"
+
 import type { Metadata, Viewport } from "next"
 import type { ReactNode } from "react"
 
-import "@legopie/ui/globals.css"
-import { TooltipProvider } from "@legopie/ui/components/tooltip"
-
 import "./globals.css"
+import "@legopie/ui/globals.css"
 
 export const metadata: Metadata = {
   title: "Legopie Studio",

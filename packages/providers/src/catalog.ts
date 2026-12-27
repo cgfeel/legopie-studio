@@ -1,5 +1,6 @@
-import type { ModelDescriptor, ModelParameter } from "@legopie/core"
 import { makeModelId } from "@legopie/core"
+
+import type { ModelDescriptor, ModelParameter } from "@legopie/core"
 
 const imageParameters: ModelParameter[] = [
   {
@@ -125,7 +126,7 @@ const videoParameters: ModelParameter[] = [
   },
 ]
 
-export const alibabaModels: readonly ModelDescriptor[] = [
+const alibabaModels: readonly ModelDescriptor[] = [
   {
     id: makeModelId("alibaba", "qwen-image-3.0"),
     provider: "alibaba",
@@ -160,3 +161,5 @@ export const alibabaModels: readonly ModelDescriptor[] = [
     description: "Wan 3.0 Video Prime all-in-one video generation.",
   },
 ]
+
+export { alibabaModels }

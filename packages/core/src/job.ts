@@ -1,14 +1,12 @@
 import type { MediaKind, ModelId } from "./model"
 
-export const jobStatuses = [
+const jobStatuses = [
   "queued",
   "running",
   "succeeded",
   "failed",
   "canceled",
 ] as const
-
-export type JobStatus = (typeof jobStatuses)[number]
 
 const transitions: Record<JobStatus, readonly JobStatus[]> = {
   queued: ["running", "failed", "canceled"],
@@ -18,13 +16,15 @@ const transitions: Record<JobStatus, readonly JobStatus[]> = {
   canceled: [],
 }
 
-export function canTransition(from: JobStatus, to: JobStatus): boolean {
+function canTransition(from: JobStatus, to: JobStatus): boolean {
   return transitions[from].includes(to)
 }
 
-export function isTerminalStatus(status: JobStatus): boolean {
+function isTerminalStatus(status: JobStatus): boolean {
   return transitions[status].length === 0
 }
+
+export { jobStatuses, canTransition, isTerminalStatus }
 
 export interface JobError {
   code: string
@@ -88,3 +88,5 @@ export interface JobTransition {
   from: JobStatus
   to: JobStatus
 }
+
+export type JobStatus = (typeof jobStatuses)[number]
