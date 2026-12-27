@@ -40,12 +40,6 @@ Use `pnpm --filter <package> ...` for a single package.
   consume them directly. Their build scripts still emit `dist` for declarations and
   non-Turbopack Node consumers. `pnpm dev` therefore does not require a prior package
   build.
-- `packages/ui/src/components/` is the shadcn baseline. Add or regenerate components with
-  the shadcn CLI; do not hand-edit that directory. Do not copy component files from other
-  projects. Use `pnpm --filter @legopie/ui exec shadcn add <component>`.
-- Legopie-specific compositions, extensions, and business-facing wrappers belong in
-  `packages/ui/src/web/`. Use `cn` from `src/lib/utils.ts` for class merging and `tv`
-  from `tailwind-variants` for variant recipes.
 - Follow the component conventions carried over from the reference project: use a named
   `interface` for props; use `FC<PropsWithChildren<...>>` when the component takes
   children; reference-type prop defaults belong in module constants, not in parameter
@@ -55,6 +49,87 @@ Use `pnpm --filter <package> ...` for a single package.
   layout. The baseline component directory is excluded from Prettier so generated
   shadcn output stays stable; custom UI code is formatted with the tailwind-variants
   Prettier plugin.
+
+## packages/ui 组件规范
+
+- `packages/ui/src/components/` contains the shadcn baseline and is **append-only: do not modify
+  existing files**. Keep each baseline component atomic because all apps share this directory.
+  Add or regenerate components with `pnpm --filter @legopie/ui exec shadcn add <component>`;
+  official CLI output is the only exception. Do not copy component files from other projects.
+- Behavior changes, new compositions, style extensions, and wrappers around baseline components
+  belong in `packages/ui/src/web/` (for example `web/sheet.tsx`, `web/toast.tsx`, or
+  `web/<component>/` submodules). Re-export the web-layer entry point and import these
+  compositions/extensions from `@legopie/ui/web/*`. Use `cn` from `src/lib/utils.ts` for class
+  merging and `tv` from `tailwind-variants` for variant recipes.
+- If a reusable piece is not exported by the baseline (for example an internal icon or helper),
+  do not add an export to `components/`. Copy its component code unchanged into
+  `packages/ui/src/web/` (`web/<component>/<piece>.tsx` or a standalone file as appropriate), and
+  document its source and the need to sync it if the baseline changes. For multi-use compositions,
+  check the baseline first and only add the missing piece under `web/`.
+
+## Export style and top-level order
+
+Top-level statements follow this category order; imports are not part of the order:
+
+```txt
+const
+const enum
+let
+var
+function
+class
+export * from
+export {}
+export default
+export interface
+export enum
+export type
+interface
+enum
+type
+```
+
+Top-level categories are not sorted A→Z, and order within one category keeps the source order.
+
+Runtime value exports (`const` / `let` / `var` / `function` / `class` / `enum`) belong in one
+`export { ... }` block; do not use inline `export const` / `export function`. The export block itself is
+ordered by local declaration kind: `enum` → ordinary value → `class` → `function`, then A→Z within each
+group. `export * from` comes before `export {}`. Type exports (`interface` / `type`) stay inline and are
+placed in the type section at the end. `export enum` remains banned by `no-inline-value-exports`; its
+category exists for completeness.
+
+Next.js route special exports (`metadata`, `viewport`, `generateMetadata`, `generateStaticParams`, route
+handlers, etc.) stay inline; the allowlist is in `apps/client/eslint.config.js`.
+
+The generated shadcn baseline under `packages/ui/src/components/` is ignored by ESLint and Prettier
+so the CLI-generated output stays untouched.
+
+The rules are `conventions/no-inline-value-exports`, `conventions/order-module-statements`,
+`conventions/sort-export-specifiers`, `conventions/max-ternary-depth`, and
+`conventions/split-type-imports` in `packages/eslint-config`.
+
+Ternary expressions may be nested at most one level deep; the outermost expression is reported with
+its detected depth.
+
+`order-module-statements` only auto-fixes when the relative order of runtime declarations (`const` /
+`let` / `var` / `class` / `enum` / `export default`) is already correct; otherwise it reports without
+moving them.
+
+## Import style
+
+A runtime directive (`"use client"` / `"use server"`) must be followed by a blank line.
+
+Imports are sorted by `perfectionist/sort-imports`: value imports are grouped as builtin/external,
+internal (`@/` and `@legopie/`), and parent/sibling/index, with imports sorted A→Z within each group.
+Type-only imports come after the value imports, separated by a blank line. Named import specifiers
+put value imports before type imports, each sorted A→Z.
+
+Pure side-effect imports (such as global CSS) come after type-only imports in their own group and are
+sorted A→Z by path.
+
+Imports used only as types must use separate `import type` statements. The inline `type` specifiers in
+mixed imports are split out by `conventions/split-type-imports`, complementing
+`@typescript-eslint/consistent-type-imports`.
 
 ## Core rules
 
