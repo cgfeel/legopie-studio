@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef } from "react"
-import { cn } from "../lib/utils"
+import { cn } from "../../lib/utils"
 import { usePromptEditorContext } from "./prompt-editor-context"
 
 import type { FC, PropsWithChildren } from "react"

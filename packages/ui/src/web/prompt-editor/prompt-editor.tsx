@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useId, useRef, useState } from "react"
-import { cn, tv } from "../lib/utils"
+import { cn, tv } from "../../lib/utils"
 import {
   DEFAULT_PROMPT_EDITOR_VALUE,
   usePromptEditorContext,

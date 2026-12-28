@@ -15,9 +15,9 @@ import {
   RotateCcw,
   TypeIcon,
 } from "lucide-react"
-import { Button } from "../components/button"
-import { Textarea } from "../components/textarea"
-import { cn, tv } from "../lib/utils"
+import { Button } from "../../components/button"
+import { Textarea } from "../../components/textarea"
+import { cn, tv } from "../../lib/utils"
 
 import type { LucideIcon } from "lucide-react"
 import type { ReactNode, RefObject } from "react"

@@ -1,7 +1,9 @@
 import { alibabaModels } from "@legopie/providers/catalog"
-import { PromptEditor } from "@legopie/ui/web/prompt-editor"
-import { PromptEditorProvider } from "@legopie/ui/web/prompt-editor-context"
-import { PromptEditorDock } from "@legopie/ui/web/prompt-editor-dock"
+import {
+  PromptEditor,
+  PromptEditorDock,
+  PromptEditorProvider,
+} from "@legopie/ui/web/prompt-editor"
 
 const imageModel = alibabaModels.find((model) => model.kind === "image")
 const videoModel = alibabaModels.find((model) => model.kind === "video")

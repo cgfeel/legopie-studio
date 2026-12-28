@@ -43,6 +43,7 @@
     "./globals.css": "./src/styles/globals.css",
     "./lib/*": "./src/lib/*.ts",
     "./postcss.config": "./postcss.config.mjs",
+    "./web/prompt-editor": "./src/web/prompt-editor/index.tsx",
     "./web/*": "./src/web/*.tsx",
     "./hooks/*": "./src/hooks/*.ts"
   }

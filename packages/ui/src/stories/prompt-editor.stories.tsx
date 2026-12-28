@@ -1,7 +1,9 @@
 import { waitFor } from "storybook/test"
-import { PromptEditor } from "../web/prompt-editor"
-import { PromptEditorProvider } from "../web/prompt-editor-context"
-import { PromptEditorDock } from "../web/prompt-editor-dock"
+import {
+  PromptEditor,
+  PromptEditorDock,
+  PromptEditorProvider,
+} from "../web/prompt-editor"
 
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import type { ComponentProps } from "react"
