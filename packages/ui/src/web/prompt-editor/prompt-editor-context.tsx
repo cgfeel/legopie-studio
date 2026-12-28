@@ -1,6 +1,7 @@
 "use client"
 
-import { createContext, useContext, useMemo, useState } from "react"
+import { createContext, useContext, useEffect, useMemo, useState } from "react"
+import { createDockStore } from "./dockStore"
 
 import type {
   PromptEditorKind,
@@ -19,20 +20,21 @@ const PromptEditorContext = createContext<PromptEditorContextValue | null>(null)
 const PromptEditorProvider: FC<
   PropsWithChildren<PromptEditorProviderProps>
 > = ({ children, defaultValue = DEFAULT_PROMPT_EDITOR_VALUE }) => {
+  const [store] = useState(createDockStore)
   const [value, setValue] = useState(defaultValue)
-  const [dockVisible, setDockVisible] = useState(false)
   const [target, setTarget] = useState<HTMLElement | null>(null)
   const contextValue = useMemo(
     () => ({
+      store,
       value,
       setValue,
-      dockVisible,
-      setDockVisible,
       target,
       setTarget,
     }),
-    [value, dockVisible, target]
+    [store, target, value]
   )
+
+  useEffect(() => () => store.dispose(), [store])
 
   return (
     <PromptEditorContext.Provider value={contextValue}>
@@ -58,10 +60,9 @@ export interface PromptEditorValue {
 }
 
 interface PromptEditorContextValue {
+  store: ReturnType<typeof createDockStore>
   value: PromptEditorValue
   setValue: Dispatch<SetStateAction<PromptEditorValue>>
-  dockVisible: boolean
-  setDockVisible: Dispatch<SetStateAction<boolean>>
   target: HTMLElement | null
   setTarget: Dispatch<SetStateAction<HTMLElement | null>>
 }

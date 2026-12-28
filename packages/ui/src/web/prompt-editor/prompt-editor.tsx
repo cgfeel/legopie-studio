@@ -1,7 +1,8 @@
 "use client"
 
-import { useEffect, useId, useRef, useState } from "react"
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react"
 import { cn, tv } from "../../lib/utils"
+import { EMPTY_DOCK_STORE } from "./dockStore"
 import {
   DEFAULT_PROMPT_EDITOR_VALUE,
   usePromptEditorContext,
@@ -68,18 +69,29 @@ function PromptEditor({
   const promptId = useId()
   const dockPromptId = `${promptId}-dock`
   const shared = usePromptEditorContext()
+
+  const [localValue, setLocalValue] = useState(defaultValue)
+  const {
+    store = EMPTY_DOCK_STORE,
+    value = localValue,
+    setTarget,
+    setValue: setSharedValue,
+  } = shared ?? {}
+
+  const visible = useSyncExternalStore(
+    store.subscribe,
+    store.getSnapshot,
+    store.getServerSnapshot
+  )
+
   const inlineFormRef = useRef<HTMLFormElement>(null)
   const dockRootRef = useRef<HTMLDivElement>(null)
   const dockPromptRef = useRef<HTMLTextAreaElement>(null)
-  const [localValue, setLocalValue] = useState(defaultValue)
   const [notice, setNotice] = useState<string | null>(null)
   const [expanded, setExpanded] = useState(false)
-  const value = shared?.value ?? localValue
   const isInline = presentation === "inline"
   const isDocked = !isInline
-  const isInert = inertProp ?? (isInline && shared?.dockVisible === true)
-  const setTarget = shared?.setTarget
-  const setSharedValue = shared?.setValue
+  const isInert = inertProp ?? (isInline && visible === true)
   const styles = editorChrome()
 
   useEffect(() => {
