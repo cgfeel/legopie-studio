@@ -179,11 +179,11 @@ ruleTester.run(
       [
         '"use client"',
         'import x from "./x"',
-        "const z = 1",
-        "const a = 2",
         "const enum CE { A }",
         "let b = 3",
         "var c = 4",
+        "const z = 1",
+        "const a = 2",
         "function zf() {}",
         "function af() {}",
         "class ZC {}",
@@ -248,7 +248,7 @@ ruleTester.run(
         errors: [{ messageId: "order" }],
       },
       {
-        code: ["const enum CE { A }", "const a = 1"].join("\n"),
+        code: ["const a = 1", "const enum CE { A }"].join("\n"),
         errors: [{ messageId: "order" }],
       },
       {

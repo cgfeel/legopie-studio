@@ -1,8 +1,8 @@
 const CATEGORY_ORDER = [
-  ["const", "const"],
   ["const-enum", "const enum"],
   ["let", "let"],
   ["var", "var"],
+  ["const", "const"],
   ["function", "function"],
   ["class", "class"],
   ["export-all", "export * from"],

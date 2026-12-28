@@ -1,6 +1,7 @@
 import js from "@eslint/js"
 import eslintConfigPrettier from "eslint-config-prettier"
 import perfectionist from "eslint-plugin-perfectionist"
+import unusedImports from "eslint-plugin-unused-imports"
 import globals from "globals"
 import tseslint from "typescript-eslint"
 
@@ -18,7 +19,7 @@ export const config = [
   },
   {
     files: ["**/*.{ts,tsx,mts,cts}"],
-    plugins: { conventions, perfectionist },
+    plugins: { conventions, perfectionist, "unused-imports": unusedImports },
     rules: {
       "@typescript-eslint/consistent-type-imports": [
         "error",
@@ -27,6 +28,7 @@ export const config = [
           fixStyle: "separate-type-imports",
         },
       ],
+      "@typescript-eslint/no-unused-vars": "off",
       "conventions/max-ternary-depth": "error",
       "conventions/no-inline-value-exports": "error",
       "conventions/order-module-statements": "error",
@@ -79,6 +81,17 @@ export const config = [
           type: "alphabetical",
           // 先排普通值 specifier，再排带 type 修饰的 specifier。
           groups: ["value-import", "type-import"],
+        },
+      ],
+      "unused-imports/no-unused-imports": "error",
+      "unused-imports/no-unused-vars": [
+        "error",
+        {
+          vars: "all",
+          varsIgnorePattern: "^_",
+          args: "after-used",
+          argsIgnorePattern: "^_",
+          ignoreRestSiblings: true,
         },
       ],
     },

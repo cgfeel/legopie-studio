@@ -72,10 +72,10 @@ Use `pnpm --filter <package> ...` for a single package.
 Top-level statements follow this category order; imports are not part of the order:
 
 ```txt
-const
 const enum
 let
 var
+const
 function
 class
 export * from
