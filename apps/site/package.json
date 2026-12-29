@@ -1,22 +1,15 @@
 {
-  "name": "@legopie/studio",
+  "name": "@legopie/site",
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Legopie Studio local client",
-  "bin": {
-    "legopie": "./bin/legopie.js"
-  },
-  "files": [
-    "bin",
-    "dist"
-  ],
+  "description": "Legopie hosted site (Next.js)",
   "engines": {
     "node": ">=24"
   },
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "next build --turbopack && node scripts/prepare-publish.mjs",
+    "build": "next build --turbopack",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "lint": "eslint ."
@@ -27,7 +20,6 @@
     "react-dom": "^19.3.1",
     "@legopie/core": "workspace:*",
     "@legopie/providers": "workspace:*",
-    "tar": "^8.2.1",
     "@legopie/ui": "workspace:*"
   },
   "devDependencies": {

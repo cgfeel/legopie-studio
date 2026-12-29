@@ -13,26 +13,28 @@ unless a package is being made independently publishable.
 TypeScript 7 is installed side by side with the TypeScript 6 compiler API because
 `typescript-eslint` still requires that API:
 
-- `typescript7` is the native TypeScript 7 compiler and provides the `tsc` binary.
-- `typescript` resolves to `@typescript/typescript6`, so ESLint and other tools can
-  import the compiler API without changing the `tsc` version.
+- `typescript` is the native TypeScript 7 compiler and provides the `tsc` binary.
+- `packages/eslint-config` declares its own `typescript` dependency on 6.x because its
+  rules and `typescript-eslint` import the package by that name and need the legacy
+  compiler API. This is package-local; the root default remains TypeScript 7.
 
 - `pnpm install`
-- `pnpm dev` — Next/Turbopack development server for `apps/client`
+- `pnpm dev` — Next/Turbopack development server for `apps/site`
 - `pnpm typecheck`
 - `pnpm test`
 - `pnpm lint` — ESLint across workspace packages
 - `pnpm storybook` — Storybook for `@legopie/ui` on port 6006
 - `pnpm storybook:build` — static Storybook build
 - `pnpm format` / `pnpm format:check` — Prettier with the Tailwind and tailwind-variants plugins
-- `pnpm build` — builds workspace packages, then the client standalone payload
-- `node apps/client/bin/legopie.js web` — run the built local client
+- `pnpm build` — builds workspace packages, then the `@legopie/studio` standalone payload
+  (currently packaging the `apps/site` Next standalone)
+- `node apps/cli/bin/legopie.js web` — run the built local client
 
 Use `pnpm --filter <package> ...` for a single package.
 
 ## UI architecture
 
-- `packages/ui` is the shared shadcn/Tailwind v4 component package. The Next client and
+- `packages/ui` is the shared shadcn/Tailwind v4 component package. The Next site app and
   future apps consume it through `@legopie/ui/components/*`, `@legopie/ui/lib/utils`, and
   `@legopie/ui/web/*`. Storybook lives in `packages/ui/.storybook` and stories live in
   `packages/ui/src/stories`.
@@ -45,7 +47,7 @@ Use `pnpm --filter <package> ...` for a single package.
   children; reference-type prop defaults belong in module constants, not in parameter
   defaults; do not put comments inside `tv()` class arrays. Keep new code compliant; do
   not rewrite existing code just to conform.
-- The Tailwind entry is `packages/ui/src/styles/globals.css`, imported by the client root
+- The Tailwind entry is `packages/ui/src/styles/globals.css`, imported by the site root
   layout. The baseline component directory is excluded from Prettier so generated
   shadcn output stays stable; custom UI code is formatted with the tailwind-variants
   Prettier plugin.
@@ -99,14 +101,16 @@ placed in the type section at the end. `export enum` remains banned by `no-inlin
 category exists for completeness.
 
 Next.js route special exports (`metadata`, `viewport`, `generateMetadata`, `generateStaticParams`, route
-handlers, etc.) stay inline; the allowlist is in `apps/client/eslint.config.js`.
+handlers, etc.) stay inline; the allowlist is in `apps/site/eslint.config.js`.
 
 The generated shadcn baseline under `packages/ui/src/components/` is ignored by ESLint and Prettier
 so the CLI-generated output stays untouched.
 
 The rules are `conventions/no-inline-value-exports`, `conventions/order-module-statements`,
 `conventions/sort-export-specifiers`, `conventions/max-ternary-depth`, and
-`conventions/split-type-imports` in `packages/eslint-config`.
+`conventions/split-type-imports` in `packages/eslint-config`. The type-aware member rules are
+`conventions/sort-object-properties` and `conventions/sort-type-members`; see [docs/eslint.md](docs/eslint.md)
+for their ordering, type classification, scope, and performance tradeoffs.
 
 Ternary expressions may be nested at most one level deep; the outermost expression is reported with
 its detected depth.

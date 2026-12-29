@@ -1,0 +1,23 @@
+{
+  "name": "@legopie/studio",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Legopie Studio local client",
+  "bin": {
+    "legopie": "./bin/legopie.js"
+  },
+  "files": [
+    "bin",
+    "dist"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node scripts/prepare-publish.mjs"
+  },
+  "dependencies": {
+    "tar": "^8.2.1"
+  }
+}

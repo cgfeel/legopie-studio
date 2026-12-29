@@ -80,7 +80,7 @@ async function resolveServerPath() {
     "dist",
     "server",
     "apps",
-    "client",
+    "site",
     "server.js"
   )
   if (existsSync(directPath)) return directPath
@@ -97,7 +97,7 @@ async function resolveServerPath() {
   const runtimeRoot =
     process.env.LEGOPIE_RUNTIME_DIR ??
     join(homedir(), ".legopie", "runtime", version)
-  const extractedServer = join(runtimeRoot, "apps", "client", "server.js")
+  const extractedServer = join(runtimeRoot, "apps", "site", "server.js")
   if (existsSync(extractedServer)) return extractedServer
 
   console.log(`Preparing Legopie Studio ${version} runtime...`)
@@ -106,7 +106,7 @@ async function resolveServerPath() {
   await mkdir(tempRoot, { recursive: true })
   try {
     await tar.x({ file: tarPath, cwd: tempRoot, strict: true })
-    if (!existsSync(join(tempRoot, "apps", "client", "server.js"))) {
+    if (!existsSync(join(tempRoot, "apps", "site", "server.js"))) {
       throw new Error("runtime archive did not contain the studio server")
     }
     await rm(runtimeRoot, { recursive: true, force: true })

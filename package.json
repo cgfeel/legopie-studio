@@ -9,28 +9,30 @@
   },
   "scripts": {
     "build": "turbo run build",
-    "typecheck": "turbo run typecheck",
-    "test": "turbo run test",
-    "lint": "turbo run lint",
+    "dev": "turbo run dev",
+    "dev:site": "pnpm --filter @legopie/site dev",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "client:dev": "pnpm --filter @legopie/studio dev",
-    "dev": "turbo run dev",
+    "hooks:install": "husky",
+    "lint": "turbo run lint",
+    "prepare": "husky",
     "storybook": "turbo run storybook",
-    "storybook:build": "turbo run build-storybook"
+    "storybook:build": "turbo run build-storybook",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck"
   },
   "devDependencies": {
     "@legopie/eslint-config": "workspace:*",
     "@legopie/typescript-config": "workspace:*",
     "@types/node": "^24.19.5",
     "eslint": "^9.39.5",
+    "husky": "^9.1.7",
     "prettier": "^3.10.3",
-    "prettier-plugin-tailwindcss": "^0.8.1",
     "prettier-plugin-tailwind-variants": "^0.2.1",
+    "prettier-plugin-tailwindcss": "^0.8.1",
     "tsup": "^9.0.0",
-    "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "typescript7": "npm:typescript@^7.1.2",
-    "vitest": "^5.1.2",
-    "turbo": "^2.11.17"
+    "turbo": "^2.11.17",
+    "typescript": "npm:typescript@^7.1.2",
+    "vitest": "^5.1.2"
   }
 }

@@ -3,6 +3,11 @@
   "ui": "tui",
   "globalEnv": ["CI", "NODE_ENV", "VERCEL_ENV"],
   "tasks": {
+    "@legopie/studio#build": {
+      "dependsOn": ["@legopie/site#build"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "outputs": ["dist/**"]
+    },
     "build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],

@@ -18,21 +18,24 @@ import * as tar from "tar"
 
 const appRoot = dirname(dirname(fileURLToPath(import.meta.url)))
 const repoRoot = dirname(dirname(appRoot))
-const standaloneRoot = join(appRoot, ".next", "standalone")
+const siteRoot = join(repoRoot, "apps", "site")
+const standaloneRoot = join(siteRoot, ".next", "standalone")
 const distRoot = join(appRoot, "dist")
 const serverRoot = join(distRoot, "server")
 const publishRoot = join(distRoot, "publish")
-const nestedAppRoot = join(serverRoot, "apps", "client")
-const standaloneServer = join(standaloneRoot, "apps", "client", "server.js")
+const nestedAppRoot = join(serverRoot, "apps", "site")
+const standaloneServer = join(standaloneRoot, "apps", "site", "server.js")
 
 if (!existsSync(standaloneServer)) {
   const flatServer = join(standaloneRoot, "server.js")
   if (existsSync(flatServer)) {
     console.error(
-      "Next standalone output is flat. Expected apps/client/server.js under outputFileTracingRoot."
+      "Next standalone output is flat. Expected apps/site/server.js under outputFileTracingRoot."
     )
   } else {
-    console.error("No Next standalone server found. Run `next build` first.")
+    console.error(
+      "No Next standalone server found. Run `pnpm --filter @legopie/site build` first."
+    )
   }
   process.exit(1)
 }
@@ -43,14 +46,14 @@ await cp(standaloneRoot, serverRoot, { recursive: true })
 await normalizeStandaloneSymlinks(standaloneRoot, serverRoot)
 await pruneOptionalSharp(serverRoot)
 await cp(
-  join(appRoot, ".next", "static"),
+  join(siteRoot, ".next", "static"),
   join(nestedAppRoot, ".next", "static"),
   {
     recursive: true,
   }
 )
 
-const publicRoot = join(appRoot, "public")
+const publicRoot = join(siteRoot, "public")
 if (existsSync(publicRoot)) {
   await cp(publicRoot, join(nestedAppRoot, "public"), { recursive: true })
 }

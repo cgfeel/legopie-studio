@@ -1,3 +1,6 @@
+storeDir: .pnpm-store
+cacheDir: .pnpm-cache
+
 packages:
   - apps/*
   - packages/*

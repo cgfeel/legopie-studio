@@ -42,4 +42,17 @@ export default [
       ],
     },
   },
+  {
+    files: ["src/**/*.{ts,tsx}", "next.config.ts"],
+    languageOptions: {
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+    rules: {
+      "conventions/sort-object-properties": "error",
+      "conventions/sort-type-members": "error",
+    },
+  },
 ]
