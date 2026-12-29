@@ -1,0 +1,5 @@
+#!/usr/bin/env sh
+#
+# husky 用 `sh -e` 执行本文件，真正的逻辑在 `.husky/pre-commit.sh`（bash）。
+# 想临时绕过：`git commit --no-verify`。
+exec bash "$(git rev-parse --show-toplevel)/.husky/pre-commit.sh" "$@"
