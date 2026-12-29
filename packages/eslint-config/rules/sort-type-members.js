@@ -38,9 +38,11 @@ function buildReplacement(node, entries, sorted, sourceCode) {
 
   // delimiter 是用于 separator，所以最终目的是分隔属性用
   let delimiter
-  if (hasComma && !hasSemicolon) delimiter = "," // 只有逗号 → 用逗号
-  else if (hasSemicolon) delimiter = ";"         // 只有分号，或两者都有 → 用分号
-  else delimiter = multiline ? "" : ";"          // 都没有 → 多行用换行，单行兜底用分号
+  if (hasComma && !hasSemicolon)
+    delimiter = "," // 只有逗号 → 用逗号
+  else if (hasSemicolon)
+    delimiter = ";" // 只有分号，或两者都有 → 用分号
+  else delimiter = multiline ? "" : ";" // 都没有 → 多行用换行，单行兜底用分号
 
   let separator
   if (multiline) {
@@ -81,7 +83,7 @@ function buildReplacement(node, entries, sorted, sourceCode) {
     //     c: string
     //   b: string
     // }
-    // 会变为 
+    // 会变为
     // type T = {
     //   a: string
     //     b: string
@@ -116,9 +118,9 @@ function membersOf(node) {
 
 function nameOf(name) {
   if (
-    ts.isIdentifier(name) ||        // foo
-    ts.isStringLiteral(name) ||     // "foo" / 'foo'
-    ts.isNumericLiteral(name)       // 42 / 0x2A
+    ts.isIdentifier(name) || // foo
+    ts.isStringLiteral(name) || // "foo" / 'foo'
+    ts.isNumericLiteral(name) // 42 / 0x2A
   ) {
     return name.text
   }
