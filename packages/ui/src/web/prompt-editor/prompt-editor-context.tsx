@@ -26,10 +26,10 @@ const PromptEditorProvider: FC<
   const contextValue = useMemo(
     () => ({
       store,
-      value,
-      setValue,
       target,
+      value,
       setTarget,
+      setValue,
     }),
     [store, target, value]
   )
@@ -61,10 +61,10 @@ export interface PromptEditorValue {
 
 interface PromptEditorContextValue {
   store: ReturnType<typeof createDockStore>
-  value: PromptEditorValue
-  setValue: Dispatch<SetStateAction<PromptEditorValue>>
   target: HTMLElement | null
+  value: PromptEditorValue
   setTarget: Dispatch<SetStateAction<HTMLElement | null>>
+  setValue: Dispatch<SetStateAction<PromptEditorValue>>
 }
 
 interface PromptEditorProviderProps {

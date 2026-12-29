@@ -24,31 +24,31 @@ const IMAGE_SETTINGS = "1024 × 1024 · 1"
 
 const editorChrome = tv({
   slots: {
-    root: "mx-auto w-full max-w-[820px]",
-    layout: "flex w-full flex-col gap-1.5 sm:min-h-[200px] sm:flex-row",
-    panel:
-      "min-w-0 flex-1 overflow-hidden rounded-[24px] border border-white/[0.08] bg-[radial-gradient(130%_120%_at_50%_0%,rgba(228,182,92,0.07),transparent_45%),linear-gradient(180deg,rgba(13,28,23,0.96),rgba(7,17,14,0.98))] shadow-[0_36px_90px_-52px_rgba(0,0,0,0.95)] backdrop-blur-xl",
-    notice: "mt-2 text-center text-xs text-white/40",
-    dockedRoot:
-      "pointer-events-auto flex w-full max-w-[820px] flex-col items-center gap-2",
-    dockShell:
-      "pointer-events-auto relative flex w-full max-w-[820px] items-stretch justify-center",
     dockBar:
       "min-w-0 flex-1 overflow-hidden rounded-[22px] border border-white/[0.1] bg-[radial-gradient(120%_140%_at_50%_0%,rgba(228,182,92,0.08),transparent_42%),linear-gradient(180deg,rgba(13,28,23,0.97),rgba(7,17,14,0.99))] shadow-[0_24px_70px_-28px_rgba(0,0,0,0.95)] backdrop-blur-xl",
+    dockedRoot:
+      "pointer-events-auto flex w-full max-w-[820px] flex-col items-center gap-2",
     dockNotice:
       "rounded-full border border-white/[0.08] bg-[#0a1713]/95 px-3 py-1 text-xs text-white/55 shadow-[0_12px_30px_-18px_rgba(0,0,0,0.9)] backdrop-blur",
+    dockShell:
+      "pointer-events-auto relative flex w-full max-w-[820px] items-stretch justify-center",
+    layout: "flex w-full flex-col gap-1.5 sm:min-h-[200px] sm:flex-row",
+    notice: "mt-2 text-center text-xs text-white/40",
+    panel:
+      "min-w-0 flex-1 overflow-hidden rounded-[24px] border border-white/[0.08] bg-[radial-gradient(130%_120%_at_50%_0%,rgba(228,182,92,0.07),transparent_45%),linear-gradient(180deg,rgba(13,28,23,0.96),rgba(7,17,14,0.98))] shadow-[0_36px_90px_-52px_rgba(0,0,0,0.95)] backdrop-blur-xl",
+    root: "mx-auto w-full max-w-[820px]",
   },
 })
 
 const dockPanel = tv({
   base: "transition-[min-height] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
+  defaultVariants: { expanded: false },
   variants: {
     expanded: {
-      true: "min-h-[200px]",
       false: "min-h-0",
+      true: "min-h-[200px]",
     },
   },
-  defaultVariants: { expanded: false },
 })
 
 /**
@@ -185,19 +185,19 @@ function PromptEditor({
       setNotice("Generation is not connected yet.")
       return
     }
-    onSubmit({ kind, mode, model, prompt: text })
+    onSubmit({ prompt: text, kind, mode, model })
   }
 
   const surfaceProps = {
-    kind,
-    mode,
-    prompt,
-    model,
-    settings,
+    onAddMedia: handleAddMedia,
     onModeSelect: selectMode,
     onPromptChange: handlePromptChange,
     onPromptClear: handlePromptClear,
-    onAddMedia: handleAddMedia,
+    kind,
+    mode,
+    model,
+    prompt,
+    settings,
   }
 
   if (isDocked) {
@@ -289,11 +289,11 @@ export interface PromptEditorDraft {
 
 export interface PromptEditorProps {
   className?: string
-  imageModel?: string
-  videoModel?: string
-  presentation?: "inline" | "docked"
   defaultValue?: PromptEditorValue
+  imageModel?: string
   inert?: boolean
+  presentation?: "inline" | "docked"
+  videoModel?: string
   onSubmit?: (draft: PromptEditorDraft) => void
 }
 

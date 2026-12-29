@@ -1,28 +1,12 @@
 import { bindingNames } from "./lib/binding-names.js"
-
-// 数字 < 大写字符 < 小写字符，从小到大排，如果是中文，中文 - Unicode 排序
-const collator = new Intl.Collator("en", { sensitivity: "base" })
-const GROUP_RANK = new Map([
-  ["enum", 0],
-  ["ordinary", 1],
-  ["class", 2],
-  ["function", 3],
-])
+import { compareNames } from "./lib/compare-names.js"
+import { GROUP_RANK } from "./lib/group-rank.js"
 
 function nameOf(specifier) {
   const exported = specifier.exported
   if (!exported) return ""
 
   return exported.type === "Identifier" ? exported.name : String(exported.value)
-}
-
-function compareNames(a, b) {
-  const diff = collator.compare(a, b)
-  return (
-    (diff !== 0 ? diff : undefined) ??
-    (a < b ? -1 : undefined) ??
-    (a > b ? 1 : 0)
-  )
 }
 
 // 每个 Ast 返回的节点

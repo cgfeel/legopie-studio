@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs"
+import { fileURLToPath } from "node:url"
+
 import { RuleTester } from "eslint"
 import tseslint from "typescript-eslint"
 import { describe, it } from "vitest"
@@ -13,6 +16,28 @@ const ruleTester = new RuleTester({
     parserOptions: { ecmaVersion: "latest", sourceType: "module" },
   },
 })
+
+const typeAwareFixtureDirectory = fileURLToPath(
+  new URL("./fixtures/type-aware/", import.meta.url)
+)
+const typeAwareRuleTester = new RuleTester({
+  languageOptions: {
+    parser: tseslint.parser,
+    parserOptions: {
+      projectService: true,
+      tsconfigRootDir: typeAwareFixtureDirectory,
+    },
+  },
+})
+
+function typeAwareFixture(name) {
+  const url = new URL(`./fixtures/type-aware/${name}`, import.meta.url)
+
+  return {
+    code: readFileSync(url, "utf8"),
+    filename: fileURLToPath(url),
+  }
+}
 
 ruleTester.run(
   "no-inline-value-exports",
@@ -373,3 +398,94 @@ ruleTester.run("split-type-imports", conventions.rules["split-type-imports"], {
     },
   ],
 })
+
+typeAwareRuleTester.run(
+  "sort-object-properties",
+  conventions.rules["sort-object-properties"],
+  {
+    valid: [
+      typeAwareFixture("object-valid.ts"),
+      typeAwareFixture("object-shorthand-valid.ts"),
+      typeAwareFixture("object-spread-valid.ts"),
+      typeAwareFixture("destructuring-valid.ts"),
+    ],
+    invalid: [
+      {
+        ...typeAwareFixture("object-invalid.ts"),
+        output: null,
+        errors: [{ messageId: "unsorted" }],
+      },
+      {
+        ...typeAwareFixture("object-shorthand-invalid.ts"),
+        output: null,
+        errors: [{ messageId: "unsorted" }, { messageId: "unsorted" }],
+      },
+      {
+        ...typeAwareFixture("object-spread-invalid.ts"),
+        output: null,
+        errors: [{ messageId: "unsorted" }],
+      },
+      {
+        ...typeAwareFixture("destructuring-invalid.ts"),
+        output: null,
+        errors: [{ messageId: "restLast" }],
+      },
+    ],
+  }
+)
+
+typeAwareRuleTester.run(
+  "sort-type-members",
+  conventions.rules["sort-type-members"],
+  {
+    valid: [typeAwareFixture("members-valid.ts")],
+    invalid: [
+      {
+        ...typeAwareFixture("members-invalid.ts"),
+        output: [
+          "type Handler = (value: string) => void",
+          "",
+          "interface TypeAwareOrder {",
+          "  value: number",
+          "  handler: Handler",
+          "}",
+          "",
+          "interface OptionalFirst {",
+          "  alpha: string",
+          "  note?: string",
+          "}",
+          "",
+          "type LiteralType = {",
+          "  value: number",
+          "  handler: Handler",
+          "}",
+          "",
+          "export type { LiteralType, OptionalFirst, TypeAwareOrder }",
+          "",
+        ].join("\n"),
+        errors: [
+          { messageId: "unsorted" },
+          { messageId: "unsorted" },
+          { messageId: "unsorted" },
+        ],
+      },
+      {
+        ...typeAwareFixture("members-comments-invalid.ts"),
+        output: null,
+        errors: [{ messageId: "unsorted" }],
+      },
+      {
+        ...typeAwareFixture("members-inline-invalid.ts"),
+        output: [
+          "type Handler = (value: string) => void",
+          "",
+          "type InlineOrder = { value: number; handler: Handler }",
+          "",
+          "export type { InlineOrder }",
+          "",
+        ].join("\n"),
+        errors: [{ messageId: "unsorted" }],
+      },
+    ],
+  }
+)

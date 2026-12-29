@@ -39,48 +39,48 @@ const IMAGE_MODES: PromptEditorModeOption[] = [
 const KINDS: PromptEditorKindOption[] = [
   { id: "video", label: "Video", icon: Clapperboard },
   { id: "image", label: "Image", icon: ImageIcon },
-  { id: "audio", label: "Audio", icon: AudioLines, disabled: true },
-  { id: "agent", label: "Agent", icon: Bot, disabled: true },
+  { disabled: true, id: "audio", label: "Audio", icon: AudioLines },
+  { disabled: true, id: "agent", label: "Agent", icon: Bot },
 ]
 
 const PROMPT_LIMIT = 20000
 
 const PLACEHOLDERS: Record<PromptEditorMode, string> = {
-  text: "Describe what you want to create",
-  reference: "Describe how to use your reference media",
-  "first-last": "Describe the motion between the first and last frame",
-  template: "Describe the template and your idea",
   edit: "Describe the change you want to make",
+  "first-last": "Describe the motion between the first and last frame",
+  reference: "Describe how to use your reference media",
+  template: "Describe the template and your idea",
+  text: "Describe what you want to create",
 }
 
 const editorSurface = tv({
   slots: {
-    railSlot: "relative w-full shrink-0 sm:w-[53px]",
-    rail: "group/rail relative flex w-full shrink-0 flex-row items-center justify-center gap-1.5 overflow-hidden rounded-[22px] border border-white/[0.08] bg-[radial-gradient(120%_120%_at_50%_0%,rgba(228,182,92,0.06),transparent_45%),linear-gradient(180deg,rgba(13,28,23,0.97),rgba(7,17,14,0.98))] p-1 shadow-[0_24px_64px_rgba(0,0,0,0.4)] backdrop-blur-xl transition-[width] duration-[120ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none sm:absolute sm:right-0 sm:bottom-0 sm:z-10 sm:h-full sm:max-h-[200px] sm:w-[53px] sm:flex-col sm:rounded-[24px] sm:hover:w-[122px] sm:has-[:focus-visible]:w-[122px]",
-    header: "flex h-12 items-center gap-1 border-b border-white/[0.06] px-3",
-    modes:
-      "no-scrollbar flex min-w-0 flex-1 items-center gap-1 overflow-x-auto",
-    body: "flex flex-col px-3 pt-4 pb-2.5",
-    promptRow: "flex w-full items-start gap-2",
     addMedia:
       "flex size-[60px] shrink-0 items-center justify-center rounded-[14px] border border-dashed border-white/20 bg-white/[0.02] text-white/50 transition-colors hover:border-white/35 hover:bg-white/[0.05] hover:text-white focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-    inputColumn: "flex min-w-0 flex-1 flex-col",
-    prompt:
-      "min-h-[53px] flex-1 resize-none rounded-none border-0 bg-transparent p-0 text-sm leading-[22px] text-foreground shadow-none placeholder:text-white/35 focus-visible:border-transparent focus-visible:ring-0 aria-invalid:ring-0 dark:bg-transparent",
-    promptMeta: "flex items-center justify-end gap-2 pt-1",
+    body: "flex flex-col px-3 pt-4 pb-2.5",
     counter: "font-mono text-[11px] text-white/35",
-    reset:
-      "flex size-5 items-center justify-center rounded-[5px] text-white/35 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-    toolbar: "mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2",
-    toolbarMeta: "flex min-w-0 items-center gap-2",
-    model: "flex min-w-0 items-center gap-2 text-xs text-foreground/75",
     divider: "h-3 w-px shrink-0 bg-white/[0.12]",
-    settings: "flex items-center gap-2 text-xs text-white/60",
-    settingsDots: "text-white/30",
     dockCollapse:
       "flex size-7 shrink-0 items-center justify-center rounded-[8px] text-white/45 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
     dockCounter:
       "hidden shrink-0 font-mono text-[11px] text-white/35 sm:inline",
+    header: "flex h-12 items-center gap-1 border-b border-white/[0.06] px-3",
+    inputColumn: "flex min-w-0 flex-1 flex-col",
+    model: "flex min-w-0 items-center gap-2 text-xs text-foreground/75",
+    modes:
+      "no-scrollbar flex min-w-0 flex-1 items-center gap-1 overflow-x-auto",
+    prompt:
+      "min-h-[53px] flex-1 resize-none rounded-none border-0 bg-transparent p-0 text-sm leading-[22px] text-foreground shadow-none placeholder:text-white/35 focus-visible:border-transparent focus-visible:ring-0 aria-invalid:ring-0 dark:bg-transparent",
+    promptMeta: "flex items-center justify-end gap-2 pt-1",
+    promptRow: "flex w-full items-start gap-2",
+    rail: "group/rail relative flex w-full shrink-0 flex-row items-center justify-center gap-1.5 overflow-hidden rounded-[22px] border border-white/[0.08] bg-[radial-gradient(120%_120%_at_50%_0%,rgba(228,182,92,0.06),transparent_45%),linear-gradient(180deg,rgba(13,28,23,0.97),rgba(7,17,14,0.98))] p-1 shadow-[0_24px_64px_rgba(0,0,0,0.4)] backdrop-blur-xl transition-[width] duration-[120ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none sm:absolute sm:right-0 sm:bottom-0 sm:z-10 sm:h-full sm:max-h-[200px] sm:w-[53px] sm:flex-col sm:rounded-[24px] sm:hover:w-[122px] sm:has-[:focus-visible]:w-[122px]",
+    railSlot: "relative w-full shrink-0 sm:w-[53px]",
+    reset:
+      "flex size-5 items-center justify-center rounded-[5px] text-white/35 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+    settings: "flex items-center gap-2 text-xs text-white/60",
+    settingsDots: "text-white/30",
+    toolbar: "mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2",
+    toolbarMeta: "flex min-w-0 items-center gap-2",
   },
 })
 
@@ -88,91 +88,91 @@ const styles = editorSurface()
 
 const dockReveal = tv({
   base: "grid overflow-hidden transition-[grid-template-rows,opacity] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
+  defaultVariants: { expanded: false },
   variants: {
     expanded: {
-      true: "grid-rows-[1fr] opacity-100",
       false: "grid-rows-[0fr] opacity-0",
+      true: "grid-rows-[1fr] opacity-100",
     },
   },
-  defaultVariants: { expanded: false },
 })
 
 const dockRailReveal = tv({
   base: "relative hidden shrink-0 opacity-0 transition-[opacity] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none sm:mr-1.5 sm:block sm:w-[53px]",
+  defaultVariants: { expanded: false },
   variants: {
     expanded: {
-      true: "opacity-100",
       false: "pointer-events-none opacity-0",
+      true: "opacity-100",
     },
   },
-  defaultVariants: { expanded: false },
 })
 
 const dockBody = tv({
   base: "flex flex-col transition-[padding] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
+  defaultVariants: { expanded: false },
   variants: {
     expanded: {
-      true: "px-3 pt-4 pb-2.5",
       false: "p-1.5 sm:p-2",
+      true: "px-3 pt-4 pb-2.5",
     },
   },
-  defaultVariants: { expanded: false },
 })
 
 const dockRow = tv({
   base: "flex w-full",
+  defaultVariants: { expanded: false },
   variants: {
     expanded: {
-      true: "items-start gap-2",
       false: "items-center gap-1.5 sm:gap-2",
+      true: "items-start gap-2",
     },
   },
-  defaultVariants: { expanded: false },
 })
 
 const dockAdd = tv({
   base: "transition-[width,height] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
+  defaultVariants: { expanded: false },
   variants: {
     expanded: {
-      true: "size-[60px]",
       false: "size-11",
+      true: "size-[60px]",
     },
   },
-  defaultVariants: { expanded: false },
 })
 
 const dockPrompt = tv({
   base: "flex-1 overflow-y-auto transition-[min-height,max-height,padding] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
+  defaultVariants: { expanded: false },
   variants: {
     expanded: {
-      true: "max-h-40 min-h-[53px] p-0",
       false: "max-h-28 min-h-11 px-2 py-3",
+      true: "max-h-40 min-h-[53px] p-0",
     },
   },
-  defaultVariants: { expanded: false },
 })
 
 const railButton = tv({
   base: "flex size-[42px] shrink-0 items-center justify-center rounded-[14px] px-3 transition-[color,background-color,width] duration-[120ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-25 motion-reduce:transition-none sm:group-hover/rail:w-full sm:group-hover/rail:justify-start sm:group-has-[:focus-visible]/rail:w-full sm:group-has-[:focus-visible]/rail:justify-start",
+  defaultVariants: { active: false },
   variants: {
     active: {
-      true: "bg-foreground text-background shadow-sm",
       false:
         "text-white/50 hover:bg-white/[0.06] hover:text-white sm:group-hover/rail:text-white sm:group-has-[:focus-visible]/rail:text-white",
+      true: "bg-foreground text-background shadow-sm",
     },
   },
-  defaultVariants: { active: false },
 })
 
 const modeTab = tv({
   base: "flex h-7 shrink-0 items-center gap-1.5 rounded-[8px] px-2 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-25",
+  defaultVariants: { active: false },
   variants: {
     active: {
-      true: "bg-white/[0.06] text-foreground",
       false: "text-white/55 hover:bg-white/[0.04] hover:text-foreground",
+      true: "bg-white/[0.06] text-foreground",
     },
   },
-  defaultVariants: { active: false },
 })
 
 function MediaKindButtons({ kind, onSelect }: MediaKindButtonsProps) {
@@ -456,9 +456,9 @@ export { PromptEditorMediaRail, PromptEditorSurface }
  * docked it is the reveal layer beside the docked bar.
  */
 export interface PromptEditorMediaRailProps {
-  variant: "inline" | "docked"
   expanded: boolean
   kind: PromptEditorKind
+  variant: "inline" | "docked"
   onSelect: (kind: PromptEditorKind) => void
 }
 
@@ -468,22 +468,22 @@ export interface PromptEditorMediaRailProps {
  * markup is implemented here once.
  */
 export interface PromptEditorSurfaceProps {
-  variant: "inline" | "docked"
   expanded: boolean
-  locked: boolean
   kind: PromptEditorKind
+  locked: boolean
   mode: PromptEditorMode
-  prompt: string
   model: string
-  settings: string
+  prompt: string
   promptId: string
-  promptRef?: RefObject<HTMLTextAreaElement | null>
+  settings: string
+  variant: "inline" | "docked"
+  onAddMedia: () => void
   onModeSelect: (mode: PromptEditorMode) => void
   onPromptChange: (value: string) => void
   onPromptClear: () => void
-  onAddMedia: () => void
-  onFocusPrompt?: () => void
+  promptRef?: RefObject<HTMLTextAreaElement | null>
   onCollapse?: () => void
+  onFocusPrompt?: () => void
 }
 
 export type PromptEditorKind = "video" | "image"
@@ -512,8 +512,8 @@ interface MediaKindButtonsProps {
 interface PromptModeTabsProps {
   kind: PromptEditorKind
   mode: PromptEditorMode
-  className?: string
   onSelect: (mode: PromptEditorMode) => void
+  className?: string
 }
 
 interface PromptGenerateButtonProps {
