@@ -4,11 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build-storybook": "storybook build",
+    "dev": "storybook dev -p 6006",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
     "storybook": "storybook dev -p 6006",
     "storybook:lan": "storybook dev --host 0.0.0.0 -p 6006 --no-open",
-    "build-storybook": "storybook build"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
@@ -43,6 +44,7 @@
     "./globals.css": "./src/styles/globals.css",
     "./lib/*": "./src/lib/*.ts",
     "./postcss.config": "./postcss.config.mjs",
+    "./web/brand": "./src/web/brand/index.tsx",
     "./web/prompt-editor": "./src/web/prompt-editor/index.tsx",
     "./web/*": "./src/web/*.tsx",
     "./hooks/*": "./src/hooks/*.ts"
