@@ -74,7 +74,6 @@ function PromptEditor({
   const {
     store = EMPTY_DOCK_STORE,
     value = localValue,
-    setTarget,
     setValue: setSharedValue,
   } = shared ?? {}
 
@@ -95,11 +94,11 @@ function PromptEditor({
   const styles = editorChrome()
 
   useEffect(() => {
-    if (!isInline || !setTarget) return
+    if (!isInline) return
     const form = inlineFormRef.current
-    setTarget(form)
-    return () => setTarget(null)
-  }, [isInline, setTarget])
+    store.setTarget(form)
+    return () => store.setTarget(null)
+  }, [isInline, store])
 
   useEffect(() => {
     if (!isDocked || !expanded) return

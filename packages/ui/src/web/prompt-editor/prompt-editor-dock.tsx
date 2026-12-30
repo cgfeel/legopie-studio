@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useSyncExternalStore } from "react"
+import { useSyncExternalStore } from "react"
 import { cn } from "../../lib/utils"
 import { EMPTY_DOCK_STORE } from "./dockStore"
 import { usePromptEditorContext } from "./prompt-editor-context"
@@ -17,21 +17,13 @@ const PromptEditorDock: FC<PropsWithChildren<PromptEditorDockProps>> = ({
   className,
 }) => {
   const context = usePromptEditorContext()
-  const { store = EMPTY_DOCK_STORE, target = null } = context ?? {}
+  const { store = EMPTY_DOCK_STORE } = context ?? {}
 
   const visible = useSyncExternalStore(
     store.subscribe,
     store.getSnapshot,
     store.getServerSnapshot
   )
-
-  useEffect(() => {
-    store.setTarget(target)
-  }, [store, target])
-
-  useEffect(() => {
-    return () => store.setTarget(null)
-  }, [store])
 
   return !context || !visible ? null : (
     <div

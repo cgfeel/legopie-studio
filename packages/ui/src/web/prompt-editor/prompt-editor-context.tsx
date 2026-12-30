@@ -22,16 +22,13 @@ const PromptEditorProvider: FC<
 > = ({ children, defaultValue = DEFAULT_PROMPT_EDITOR_VALUE }) => {
   const [store] = useState(createDockStore)
   const [value, setValue] = useState(defaultValue)
-  const [target, setTarget] = useState<HTMLElement | null>(null)
   const contextValue = useMemo(
     () => ({
       store,
-      target,
       value,
-      setTarget,
       setValue,
     }),
-    [store, target, value]
+    [store, value]
   )
 
   useEffect(() => () => store.dispose(), [store])
@@ -61,9 +58,7 @@ export interface PromptEditorValue {
 
 interface PromptEditorContextValue {
   store: ReturnType<typeof createDockStore>
-  target: HTMLElement | null
   value: PromptEditorValue
-  setTarget: Dispatch<SetStateAction<HTMLElement | null>>
   setValue: Dispatch<SetStateAction<PromptEditorValue>>
 }
 
