@@ -57,11 +57,11 @@ export default function HomePage() {
   return (
     <PromptEditorProvider>
       <main className="page">
-        <div className="grain" aria-hidden="true" />
+        <div aria-hidden="true" className="grain" />
 
         <header className="masthead">
           <div className="brand">
-            <span className="brand-mark" aria-hidden="true">
+            <span aria-hidden="true" className="brand-mark">
               <span />
               <span />
             </span>
@@ -69,9 +69,9 @@ export default function HomePage() {
             <span className="brand-sub">Studio</span>
           </div>
           <div className="masthead-meta">
-            <span className="live-dot" aria-hidden="true" />
+            <span aria-hidden="true" className="live-dot" />
             <span>Local runtime</span>
-            <span className="meta-divider" aria-hidden="true" />
+            <span aria-hidden="true" className="meta-divider" />
             <span>Foundation 0.0.0</span>
           </div>
         </header>
@@ -96,34 +96,34 @@ export default function HomePage() {
         </div>
 
         <section
-          className="relative z-[2] flex flex-col items-center gap-6 pt-16 pb-14"
           aria-labelledby="create-title"
+          className="relative z-[2] flex flex-col items-center gap-6 pt-16 pb-14"
         >
           <div className="flex w-full max-w-2xl flex-col items-center text-center">
             <h2
-              id="create-title"
               className="max-w-3xl font-heading text-4xl leading-[0.95] tracking-[-0.04em] text-foreground sm:text-5xl"
+              id="create-title"
             >
               What do you want to{" "}
               <em className="text-primary italic">create</em>?
             </h2>
             <div
+              aria-label="Workspace mode"
               className="mt-5 inline-flex rounded-full border border-white/10 bg-white/[0.035] p-1 text-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
               role="group"
-              aria-label="Workspace mode"
             >
               <button
-                type="button"
                 aria-pressed="true"
                 className="rounded-full bg-white/[0.08] px-4 py-1.5 text-foreground"
+                type="button"
               >
                 Generate
               </button>
               <button
+                className="rounded-full px-4 py-1.5 text-white/35"
+                title="Canvas is coming later"
                 type="button"
                 disabled
-                title="Canvas is coming later"
-                className="rounded-full px-4 py-1.5 text-white/35"
               >
                 Canvas
               </button>
@@ -136,7 +136,7 @@ export default function HomePage() {
           />
         </section>
 
-        <section className="hero" aria-labelledby="hero-title">
+        <section aria-labelledby="hero-title" className="hero">
           <div className="hero-copy">
             <p className="eyebrow">Local-first media studio</p>
             <h1 id="hero-title">
@@ -150,7 +150,7 @@ export default function HomePage() {
             </p>
 
             <div className="command">
-              <span className="command-prompt" aria-hidden="true">
+              <span aria-hidden="true" className="command-prompt">
                 $
               </span>
               <code>npx @legopie/studio@latest web</code>
@@ -178,9 +178,9 @@ export default function HomePage() {
               <span>Contact sheet / 06</span>
               <span>Local profile</span>
             </div>
-            <div className="sheet" aria-hidden="true">
+            <div aria-hidden="true" className="sheet">
               {frames.map((frame) => (
-                <div key={frame.number} className={frame.className}>
+                <div className={frame.className} key={frame.number}>
                   <div className="frame-image" />
                   <div className="frame-top">
                     <span>{frame.number}</span>
@@ -207,8 +207,8 @@ export default function HomePage() {
       </main>
       <PromptEditorDock>
         <PromptEditor
-          presentation="docked"
           imageModel={imageModel?.displayName ?? "Qwen-Image 3.0"}
+          presentation="docked"
           videoModel={videoModel?.displayName ?? "Wan 3.0 Video Prime"}
         />
       </PromptEditorDock>

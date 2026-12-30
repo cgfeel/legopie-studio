@@ -226,18 +226,18 @@ function MediaKindButtons({ kind, onSelect }: MediaKindButtonsProps) {
         const active = option.id === kind
         return (
           <button
-            key={option.id}
-            type="button"
-            className={railButton({ active })}
             aria-label={option.label}
             aria-pressed={active}
+            className={railButton({ active })}
             disabled={option.disabled}
+            key={option.id}
             title={
               option.disabled ? `${option.label} is coming later` : option.label
             }
+            type="button"
             onClick={() => onSelect(option.id as PromptEditorKind)}
           >
-            <Icon className="size-4 shrink-0" aria-hidden="true" />
+            <Icon aria-hidden="true" className="size-4 shrink-0" />
             <span
               aria-hidden="true"
               className="shrink-0 text-xs whitespace-nowrap sm:inline-block sm:w-0 sm:overflow-hidden sm:opacity-0 sm:transition-[opacity,margin] sm:duration-[120ms] sm:group-hover/rail:ml-2.5 sm:group-hover/rail:w-auto sm:group-hover/rail:opacity-100 sm:group-has-[:focus-visible]/rail:ml-2.5 sm:group-has-[:focus-visible]/rail:w-auto sm:group-has-[:focus-visible]/rail:opacity-100"
@@ -266,20 +266,20 @@ function PromptModeTabs({
 }: PromptModeTabsProps) {
   const modes = kind === "video" ? VIDEO_MODES : IMAGE_MODES
   return (
-    <div className={className} role="group" aria-label="Creation mode">
+    <div aria-label="Creation mode" className={className} role="group">
       {modes.map((option) => {
         const Icon = option.icon
         const active = option.id === mode
         return (
           <button
+            aria-pressed={active}
+            className={modeTab({ active })}
             key={option.id}
             type="button"
-            className={modeTab({ active })}
-            aria-pressed={active}
             onClick={() => onSelect(option.id)}
           >
             <span className={modeIcon({ active })}>
-              <Icon className="size-4 sm:size-3.5" aria-hidden="true" />
+              <Icon aria-hidden="true" className="size-4 sm:size-3.5" />
             </span>
             <span className={modeLabel({ active })}>{option.label}</span>
           </button>
@@ -292,11 +292,11 @@ function PromptModeTabs({
 function PromptGenerateButton({ disabled }: PromptGenerateButtonProps) {
   return (
     <Button
-      type="submit"
-      size="icon-sm"
-      className="rounded-full disabled:bg-white/10 disabled:text-white/35 disabled:opacity-100"
       aria-label="Generate"
+      className="rounded-full disabled:bg-white/10 disabled:text-white/35 disabled:opacity-100"
       disabled={disabled}
+      size="icon-sm"
+      type="submit"
     >
       <ArrowUp aria-hidden="true" />
     </Button>
@@ -333,10 +333,10 @@ function PromptEditorMediaRail({
   if (variant === "inline") {
     return (
       <div
-        className={inlineRailClass}
-        role="group"
         aria-label="Media type"
+        className={inlineRailClass}
         data-slot="prompt-editor-rail"
+        role="group"
       >
         {railContent}
       </div>
@@ -345,11 +345,11 @@ function PromptEditorMediaRail({
 
   return (
     <div
-      className={dockRailReveal({ expanded })}
-      role="group"
       aria-label="Media type"
+      className={dockRailReveal({ expanded })}
       data-slot="prompt-editor-rail"
       inert={!expanded}
+      role="group"
     >
       <div className={styles.rail()}>{railContent}</div>
     </div>
@@ -388,17 +388,17 @@ function PromptEditorSurface({
 
   const promptMeta = (
     <div className={styles.promptMeta()}>
-      <span className={styles.counter()} aria-live="polite">
+      <span aria-live="polite" className={styles.counter()}>
         {prompt.length}/{PROMPT_LIMIT}
       </span>
       <button
-        type="button"
-        className={cn(styles.reset(), !isDocked && "max-sm:hidden")}
         aria-label="Clear prompt"
+        className={cn(styles.reset(), !isDocked && "max-sm:hidden")}
         title="Clear prompt"
+        type="button"
         onClick={onPromptClear}
       >
-        <RotateCcw className="size-3.5" aria-hidden="true" />
+        <RotateCcw aria-hidden="true" className="size-3.5" />
       </button>
     </div>
   )
@@ -418,23 +418,23 @@ function PromptEditorSurface({
       />
       {isDocked ? (
         <button
-          type="button"
-          className={styles.dockCollapse()}
           aria-label="Collapse prompt editor"
+          className={styles.dockCollapse()}
           title="Collapse prompt editor"
+          type="button"
           onClick={onCollapse}
         >
-          <ChevronDown className="size-4" aria-hidden="true" />
+          <ChevronDown aria-hidden="true" className="size-4" />
         </button>
       ) : (
         <button
-          type="button"
-          className={cn(styles.reset(), "shrink-0 sm:hidden")}
           aria-label="Clear prompt"
+          className={cn(styles.reset(), "shrink-0 sm:hidden")}
           title="Clear prompt"
+          type="button"
           onClick={onPromptClear}
         >
-          <RotateCcw className="size-3.5" aria-hidden="true" />
+          <RotateCcw aria-hidden="true" className="size-3.5" />
         </button>
       )}
     </div>
@@ -442,19 +442,19 @@ function PromptEditorSurface({
 
   const promptRow = (
     <div
-      className={isDocked ? dockRow({ expanded }) : styles.promptRow()}
-      role="group"
       aria-label="Prompt"
+      className={isDocked ? dockRow({ expanded }) : styles.promptRow()}
       data-slot="prompt-editor-prompt"
+      role="group"
     >
       <button
-        type="button"
-        className={cn(styles.addMedia(), isDocked && dockAdd({ expanded }))}
         aria-label="Add reference media"
+        className={cn(styles.addMedia(), isDocked && dockAdd({ expanded }))}
         title="Add reference media"
+        type="button"
         onClick={onAddMedia}
       >
-        <Plus className="size-5" aria-hidden="true" />
+        <Plus aria-hidden="true" className="size-5" />
       </button>
 
       <div className={styles.inputColumn()}>
@@ -462,29 +462,29 @@ function PromptEditorSurface({
           Prompt
         </label>
         <Textarea
-          ref={promptRef}
-          id={promptId}
-          name={isDocked ? undefined : "prompt"}
-          rows={isDocked ? 1 : 3}
-          value={prompt}
-          maxLength={PROMPT_LIMIT}
-          placeholder={PLACEHOLDERS[mode]}
           className={cn(
             styles.prompt(),
             isDocked
               ? dockPrompt({ expanded })
               : locked && "h-[53px] flex-none overflow-y-auto"
           )}
+          id={promptId}
+          maxLength={PROMPT_LIMIT}
+          name={isDocked ? undefined : "prompt"}
+          placeholder={PLACEHOLDERS[mode]}
+          ref={promptRef}
+          rows={isDocked ? 1 : 3}
           style={!isDocked && locked ? { fieldSizing: "fixed" } : undefined}
-          onFocus={isDocked ? onFocusPrompt : undefined}
+          value={prompt}
           onChange={(event) => onPromptChange(event.target.value)}
+          onFocus={isDocked ? onFocusPrompt : undefined}
         />
         {isDocked ? reveal(promptMeta) : promptMeta}
       </div>
 
       {isDocked && !expanded ? (
         <>
-          <span className={styles.dockCounter()} aria-hidden="true">
+          <span aria-hidden="true" className={styles.dockCounter()}>
             {prompt.length}
           </span>
           <PromptGenerateButton disabled={!prompt.trim()} />
@@ -495,10 +495,10 @@ function PromptEditorSurface({
 
   const toolbar = (
     <div
-      className={styles.toolbar()}
-      role="group"
       aria-label="Generation settings"
+      className={styles.toolbar()}
       data-slot="prompt-editor-toolbar"
+      role="group"
     >
       <div className={styles.toolbarMeta()}>
         <span className={styles.model()}>
@@ -508,7 +508,7 @@ function PromptEditorSurface({
           />
           {model}
         </span>
-        <span className={styles.divider()} aria-hidden="true" />
+        <span aria-hidden="true" className={styles.divider()} />
         <span className={styles.settings()}>{settings}</span>
       </div>
       {!isDocked || expanded ? (

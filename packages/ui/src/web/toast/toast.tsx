@@ -19,7 +19,6 @@ function Toast({ className, ...props }: ToastPrimitive.Root.Props) {
   return (
     <ToastPrimitive.Root
       {...props}
-      data-slot="toast"
       className={cn(
         "group/toast pointer-events-none absolute top-1/2 left-1/2 z-[calc(1000-var(--toast-index))] w-max max-w-[min(360px,calc(100vw-32px))] origin-center rounded-lg bg-popover/90 px-4 py-3 text-sm leading-5 text-popover-foreground backdrop-blur-[12px] will-change-transform outline-none select-none",
         "[--toast-stack-y:calc(var(--toast-index)*-8px)]",
@@ -29,6 +28,7 @@ function Toast({ className, ...props }: ToastPrimitive.Root.Props) {
         "motion-reduce:transition-none",
         className
       )}
+      data-slot="toast"
     />
   )
 }

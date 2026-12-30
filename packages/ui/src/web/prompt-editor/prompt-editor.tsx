@@ -197,33 +197,33 @@ function PromptEditor({
   if (isDocked) {
     return (
       <div
-        ref={dockRootRef}
         className={cn(styles.dockedRoot(), className)}
-        data-slot="prompt-editor-docked"
         data-expanded={expanded}
+        data-slot="prompt-editor-docked"
+        ref={dockRootRef}
       >
         <div className={styles.dockShell()}>
           <PromptEditorMediaRail
-            variant="docked"
             expanded={expanded}
             kind={kind}
+            variant="docked"
             onSelect={selectKind}
           />
           <form
-            className={cn(styles.dockBar(), dockPanel({ expanded }))}
-            onSubmit={handleSubmit}
             aria-label="Docked prompt composer"
+            className={cn(styles.dockBar(), dockPanel({ expanded }))}
             onClick={handleDockClick}
+            onSubmit={handleSubmit}
           >
             <PromptEditorSurface
               {...surfaceProps}
-              variant="docked"
               expanded={expanded}
               locked={false}
               promptId={dockPromptId}
               promptRef={dockPromptRef}
-              onFocusPrompt={handleDockFocus}
+              variant="docked"
               onCollapse={handleCollapse}
+              onFocusPrompt={handleDockFocus}
             />
           </form>
         </div>
@@ -233,27 +233,27 @@ function PromptEditor({
 
   return (
     <form
-      ref={inlineFormRef}
-      className={cn(styles.root(), className)}
-      onSubmit={handleSubmit}
       aria-label="Create with Legopie"
+      className={cn(styles.root(), className)}
       inert={isInert}
+      ref={inlineFormRef}
+      onSubmit={handleSubmit}
     >
       <div className={styles.layout()}>
         <PromptEditorMediaRail
-          variant="inline"
-          expanded
           kind={kind}
+          variant="inline"
           onSelect={selectKind}
+          expanded
         />
 
         <div className={styles.panel()}>
           <PromptEditorSurface
             {...surfaceProps}
-            variant="inline"
-            expanded
             locked={isInert}
             promptId={promptId}
+            variant="inline"
+            expanded
           />
         </div>
       </div>

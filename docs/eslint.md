@@ -1,6 +1,6 @@
 # ESLint and type-aware checks
 
-Last updated: 2026-12-29.
+Last updated: 2026-12-31.
 
 The shared ESLint config lives in `packages/eslint-config`. `pnpm lint` is a separate
 Turborepo task; builds do not run ESLint.
@@ -15,14 +15,24 @@ member ordering. Rule behavior is also summarized in the root `AGENTS.md`.
 
 Two rules use the TypeScript type checker:
 
-- `conventions/sort-object-properties`: object literal properties and destructuring
-  rest placement.
+- `conventions/sort-object-properties`: object literal properties, JSX attributes,
+  and destructuring rest placement.
 - `conventions/sort-type-members`: members of `interface` declarations and object type
   literals (`type X = { ... }`).
 
-`conventions/sort-object-properties` is **report only** and does not provide a fixer.
-Reordering object properties can change property evaluation order and `Object.keys` /
-serialization order, so violations must be fixed manually.
+`conventions/sort-object-properties` provides a fixer for object literals and JSX
+attributes. The fixer skips nodes that contain comments so comments stay attached to their
+properties. Its destructuring rest check remains report-only.
+
+Reordering is treated as safe under these repository conventions:
+
+- The rule itself requires spread properties and attributes first, so the fixer moving
+  them to the front is enforcing the existing ordering rule.
+- Property and attribute expressions must be order-independent and produce the same value
+  every time they are evaluated. Code that relies on evaluation order or has observable
+  side effects has a bug; reordering the properties is not the cause.
+- Do not depend on the order of `Object.keys()` / `Object.values()`. When order matters,
+  add an explicit `index` field to the object and sort by that index.
 
 `conventions/sort-type-members` provides a fixer. Type member ordering has no runtime
 effect, so ESLint can safely reorder it. The fixer skips interfaces and type literals that
@@ -58,6 +68,25 @@ optional: enum → ordinary → class → function
 Object literal properties have no required/optional distinction. Spread, shorthand, and
 non-shorthand are separate, higher-priority syntax sections.
 
+JSX attributes use the same three sections and type-group ordering as object properties:
+
+```txt
+spread attributes
+  ↓
+non-shorthand attributes
+  enum → ordinary → class → function
+  A→Z within each group
+  ↓
+shorthand attributes (no value, such as `expanded`)
+  enum → ordinary → class → function
+  A→Z within each group
+```
+
+An attribute without a value (for example `expanded`) is the shorthand form of `true` and
+therefore belongs to the last section. The fixer reorders JSX attributes in place and
+skips opening elements that contain comments. Namespaced attributes and duplicate
+attribute names are skipped.
+
 Object destructuring does not reorder properties; it only enforces that a rest property
 (`...rest`) is last.
 
@@ -80,8 +109,9 @@ more than one group falls back to `ordinary`. Built-in DOM types such as `HTMLEl
 are declared as interfaces, not classes, and therefore classify as `ordinary`.
 
 Conservative boundaries: an object literal is skipped when it contains an accessor,
-computed property, duplicate key, or unsupported property form. A type body is
-skipped when it contains an index/call/construct signature, a computed member name, or
+computed property, duplicate key, or unsupported property form. A JSX opening element is
+skipped when it contains a namespaced attribute or duplicate attribute name. A type body
+is skipped when it contains an index/call/construct signature, a computed member name, or
 an unsupported member form.
 
 ### Where type-aware parsing is enabled

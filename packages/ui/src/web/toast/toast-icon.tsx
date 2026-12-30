@@ -35,11 +35,11 @@ function ToastIcon({ type }: ToastIconProps) {
   }
 
   if (type === "error") {
-    icon = <OctagonXIcon className="text-destructive" aria-hidden="true" />
+    icon = <OctagonXIcon aria-hidden="true" className="text-destructive" />
   }
 
   if (type === "loading") {
-    icon = <Loader2Icon className="animate-spin" aria-hidden="true" />
+    icon = <Loader2Icon aria-hidden="true" className="animate-spin" />
   }
 
   if (!icon) {
@@ -48,8 +48,8 @@ function ToastIcon({ type }: ToastIconProps) {
 
   return (
     <span
-      data-slot="toast-icon"
       className="shrink-0 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4"
+      data-slot="toast-icon"
     >
       {icon}
     </span>

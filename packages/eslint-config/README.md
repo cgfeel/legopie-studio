@@ -233,7 +233,7 @@ It has a fixer and skips fixing imports that contain comments.
 
 ### `conventions/sort-object-properties`
 
-Type-aware sorting for object literals. It is **report-only**.
+Type-aware sorting for object literals and JSX attributes. It has a fixer.
 
 Object literal properties are grouped as:
 
@@ -248,8 +248,30 @@ then A → Z by name. The rule skips objects with computed keys, accessors, dupl
 or unsupported property forms. On destructuring patterns (`ObjectPattern`) it only enforces
 that a rest element is last.
 
-Sorting object properties is not auto-fixed because changing their order can change
-evaluation order, spread override behavior, and `Object.keys` / serialization order.
+JSX attributes use the same three sections as object properties:
+
+```text
+spread attributes (relative order preserved)
+  → non-shorthand attributes
+  → shorthand attributes (valueless, such as `expanded`)
+  enum → ordinary → class → function
+  A → Z within each group
+```
+
+An attribute without a value is the shorthand form of `true` and belongs to the last
+section. Namespaced and duplicate attributes are skipped.
+
+The fixer reorders object literals and JSX attributes in place, preserving multiline
+indentation. It skips nodes that contain comments so comments stay attached to their
+properties; the destructuring rest check remains report-only.
+
+Reordering is safe under these repository conventions:
+
+- Spread properties and attributes must come first, as required by the rule itself.
+- Property and attribute expressions must be order-independent and return the same value
+  on every evaluation. Depending on evaluation order or observable side effects is a bug.
+- Do not rely on `Object.keys()` / `Object.values()` order. When order matters, add an
+  explicit `index` field to the object and sort by it.
 
 ### `conventions/sort-type-members`
 
