@@ -32,11 +32,12 @@ const editorChrome = tv({
       "rounded-full border border-white/[0.08] bg-[#0a1713]/95 px-3 py-1 text-xs text-white/55 shadow-[0_12px_30px_-18px_rgba(0,0,0,0.9)] backdrop-blur",
     dockShell:
       "pointer-events-auto relative flex w-full max-w-[820px] items-stretch justify-center",
-    layout: "flex w-full flex-col gap-1.5 sm:min-h-[200px] sm:flex-row",
+    layout:
+      "relative flex w-full flex-col gap-1.5 sm:min-h-[200px] sm:flex-row",
     notice: "mt-2 text-center text-xs text-white/40",
     panel:
-      "min-w-0 flex-1 overflow-hidden rounded-[24px] border border-white/[0.08] bg-[radial-gradient(130%_120%_at_50%_0%,rgba(228,182,92,0.07),transparent_45%),linear-gradient(180deg,rgba(13,28,23,0.96),rgba(7,17,14,0.98))] shadow-[0_36px_90px_-52px_rgba(0,0,0,0.95)] backdrop-blur-xl",
-    root: "mx-auto w-full max-w-[820px]",
+      "min-w-0 flex-1 overflow-hidden sm:rounded-[24px] sm:border sm:border-white/[0.08] sm:bg-[radial-gradient(130%_120%_at_50%_0%,rgba(228,182,92,0.07),transparent_45%),linear-gradient(180deg,rgba(13,28,23,0.96),rgba(7,17,14,0.98))] sm:shadow-[0_36px_90px_-52px_rgba(0,0,0,0.95)] sm:backdrop-blur-xl",
+    root: "relative mx-auto w-full max-w-[820px] max-sm:pt-10",
   },
 })
 

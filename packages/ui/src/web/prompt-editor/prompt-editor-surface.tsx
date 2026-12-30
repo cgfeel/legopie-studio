@@ -5,39 +5,41 @@ import {
   AudioLines,
   Bot,
   ChevronDown,
-  Clapperboard,
-  GalleryHorizontalEnd,
   ImageIcon,
-  Images,
-  LayoutTemplate,
-  PencilLine,
   Plus,
   RotateCcw,
-  TypeIcon,
 } from "lucide-react"
 import { Button } from "../../components/button"
 import { Textarea } from "../../components/textarea"
 import { cn, tv } from "../../lib/utils"
+import {
+  ImageText,
+  Reference,
+  Template,
+  Transition,
+  VideoEdit,
+  VideoPlay,
+} from "../icons/fill"
 
 import type { LucideIcon } from "lucide-react"
 import type { ReactNode, RefObject } from "react"
 
 const VIDEO_MODES: PromptEditorModeOption[] = [
-  { id: "text", label: "Text", icon: TypeIcon },
-  { id: "reference", label: "Reference", icon: Images },
-  { id: "first-last", label: "First / Last", icon: GalleryHorizontalEnd },
-  { id: "template", label: "Template", icon: LayoutTemplate },
-  { id: "edit", label: "Edit", icon: PencilLine },
+  { id: "text", label: "Image & Text", icon: ImageText },
+  { id: "reference", label: "Reference", icon: Reference },
+  { id: "first-last", label: "Transition", icon: Transition },
+  { id: "template", label: "Template", icon: Template },
+  { id: "edit", label: "Edit", icon: VideoEdit },
 ]
 
 const IMAGE_MODES: PromptEditorModeOption[] = [
-  { id: "text", label: "Text", icon: TypeIcon },
-  { id: "reference", label: "Reference", icon: Images },
-  { id: "edit", label: "Edit", icon: PencilLine },
+  { id: "text", label: "Text", icon: ImageText },
+  { id: "reference", label: "Reference", icon: Reference },
+  { id: "edit", label: "Edit", icon: VideoEdit },
 ]
 
 const KINDS: PromptEditorKindOption[] = [
-  { id: "video", label: "Video", icon: Clapperboard },
+  { id: "video", label: "Video", icon: VideoPlay },
   { id: "image", label: "Image", icon: ImageIcon },
   { disabled: true, id: "audio", label: "Audio", icon: AudioLines },
   { disabled: true, id: "agent", label: "Agent", icon: Bot },
@@ -64,17 +66,20 @@ const editorSurface = tv({
       "flex size-7 shrink-0 items-center justify-center rounded-[8px] text-white/45 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
     dockCounter:
       "hidden shrink-0 font-mono text-[11px] text-white/35 sm:inline",
-    header: "flex h-12 items-center gap-1 border-b border-white/[0.06] px-3",
+    header: "flex h-12 shrink-0 items-center gap-1 px-3",
+    inlineBody:
+      "max-sm:rounded-b-xl max-sm:border max-sm:border-t-0 max-sm:border-white/[0.08] max-sm:bg-card/80 max-sm:shadow-[0px_8px_16px_0px_rgba(0,0,0,0.4)] max-sm:backdrop-blur-[50px]",
+    inlineHeader:
+      "max-sm:h-[54px] max-sm:rounded-tr-xl max-sm:border max-sm:border-b-0 max-sm:border-white/[0.08] max-sm:bg-card/70 max-sm:px-4 max-sm:backdrop-blur-[200px] sm:border-b sm:border-white/[0.06]",
     inputColumn: "flex min-w-0 flex-1 flex-col",
     model: "flex min-w-0 items-center gap-2 text-xs text-foreground/75",
     modes:
-      "no-scrollbar flex min-w-0 flex-1 items-center gap-1 overflow-x-auto",
+      "no-scrollbar flex min-w-0 flex-1 flex-nowrap items-center gap-1.5 overflow-x-auto overflow-y-hidden sm:gap-1",
     prompt:
       "min-h-[53px] flex-1 resize-none rounded-none border-0 bg-transparent p-0 text-sm leading-[22px] text-foreground shadow-none placeholder:text-white/35 focus-visible:border-transparent focus-visible:ring-0 aria-invalid:ring-0 dark:bg-transparent",
     promptMeta: "flex items-center justify-end gap-2 pt-1",
     promptRow: "flex w-full items-start gap-2",
-    rail: "group/rail relative flex w-full shrink-0 flex-row items-center justify-center gap-1.5 overflow-hidden rounded-[22px] border border-white/[0.08] bg-[radial-gradient(120%_120%_at_50%_0%,rgba(228,182,92,0.06),transparent_45%),linear-gradient(180deg,rgba(13,28,23,0.97),rgba(7,17,14,0.98))] p-1 shadow-[0_24px_64px_rgba(0,0,0,0.4)] backdrop-blur-xl transition-[width] duration-[120ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none sm:absolute sm:right-0 sm:bottom-0 sm:z-10 sm:h-full sm:max-h-[200px] sm:w-[53px] sm:flex-col sm:rounded-[24px] sm:hover:w-[122px] sm:has-[:focus-visible]:w-[122px]",
-    railSlot: "relative w-full shrink-0 sm:w-[53px]",
+    rail: "group/rail absolute top-0 left-0 z-10 flex h-10 max-w-full shrink-0 -translate-y-full items-center sm:top-auto sm:right-0 sm:bottom-0 sm:left-auto sm:h-full sm:max-h-[200px] sm:w-[53px] sm:translate-y-0 sm:flex-col sm:justify-center sm:gap-1.5 sm:overflow-hidden sm:rounded-[24px] sm:border sm:border-white/[0.08] sm:bg-[radial-gradient(120%_120%_at_50%_0%,rgba(228,182,92,0.06),transparent_45%),linear-gradient(180deg,rgba(13,28,23,0.97),rgba(7,17,14,0.98))] sm:p-1 sm:shadow-[0_24px_64px_rgba(0,0,0,0.4)] sm:backdrop-blur-xl sm:transition-[width] sm:duration-[120ms] sm:ease-[cubic-bezier(0.2,0.8,0.2,1)] sm:hover:w-[122px] sm:has-[:focus-visible]:w-[122px] sm:motion-reduce:transition-none",
     reset:
       "flex size-5 items-center justify-center rounded-[5px] text-white/35 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
     settings: "flex items-center gap-2 text-xs text-white/60",
@@ -153,27 +158,65 @@ const dockPrompt = tv({
 })
 
 const railButton = tv({
-  base: "flex size-[42px] shrink-0 items-center justify-center rounded-[14px] px-3 transition-[color,background-color,width] duration-[120ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-25 motion-reduce:transition-none sm:group-hover/rail:w-full sm:group-hover/rail:justify-start sm:group-has-[:focus-visible]/rail:w-full sm:group-has-[:focus-visible]/rail:justify-start",
+  base: "relative flex h-full shrink-0 items-center gap-1 rounded-t-[10px] px-3 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-25 motion-reduce:transition-none sm:size-[42px] sm:justify-center sm:gap-0 sm:rounded-[14px] sm:px-3 sm:text-sm sm:duration-[120ms] sm:ease-[cubic-bezier(0.2,0.8,0.2,1)] sm:group-hover/rail:w-full sm:group-hover/rail:justify-start sm:group-has-[:focus-visible]/rail:w-full sm:group-has-[:focus-visible]/rail:justify-start",
   defaultVariants: { active: false },
   variants: {
     active: {
       false:
-        "text-white/50 hover:bg-white/[0.06] hover:text-white sm:group-hover/rail:text-white sm:group-has-[:focus-visible]/rail:text-white",
-      true: "bg-foreground text-background shadow-sm",
+        "text-white/55 hover:text-foreground sm:text-white/50 sm:group-hover/rail:text-white sm:group-has-[:focus-visible]/rail:text-white sm:hover:bg-white/[0.06] sm:hover:text-white",
+      true: "bg-card font-semibold text-foreground sm:rounded-[14px] sm:bg-foreground sm:font-medium sm:text-background sm:shadow-sm",
     },
   },
 })
 
 const modeTab = tv({
-  base: "flex h-7 shrink-0 items-center gap-1.5 rounded-[8px] px-2 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-25",
+  base: "group/modeTab flex h-12 shrink-0 flex-col items-center justify-center gap-0 rounded-[8px] px-0 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-25 sm:h-7 sm:flex-row sm:gap-1.5 sm:px-2",
   defaultVariants: { active: false },
   variants: {
     active: {
-      false: "text-white/55 hover:bg-white/[0.04] hover:text-foreground",
-      true: "bg-white/[0.06] text-foreground",
+      false: "text-white/55 hover:text-foreground sm:hover:bg-white/[0.04]",
+      true: "text-foreground sm:bg-white/[0.06]",
     },
   },
 })
+
+const modeIcon = tv({
+  base: "flex items-center justify-center transition-opacity",
+  defaultVariants: { active: false },
+  variants: {
+    active: {
+      false: "opacity-60 group-hover/modeTab:opacity-100 sm:opacity-100",
+      true: "opacity-100",
+    },
+  },
+})
+
+const modeLabel = tv({
+  base: "text-xs leading-none whitespace-nowrap",
+  defaultVariants: { active: false },
+  variants: {
+    active: {
+      false: "",
+      true: "font-semibold sm:font-medium",
+    },
+  },
+})
+
+function RailCorner({ className }: RailCornerProps) {
+  return (
+    <svg
+      aria-hidden="true"
+      className={className}
+      fill="none"
+      viewBox="0 0 30 40"
+    >
+      <path
+        d="M2.536 0c4.93 0 9.34 3.578 11.052 8.97l6.087 19.163C21.354 33.418 25.205 39.75 30 39.999H0V0z"
+        fill="currentColor"
+      />
+    </svg>
+  )
+}
 
 function MediaKindButtons({ kind, onSelect }: MediaKindButtonsProps) {
   return (
@@ -194,13 +237,20 @@ function MediaKindButtons({ kind, onSelect }: MediaKindButtonsProps) {
             }
             onClick={() => onSelect(option.id as PromptEditorKind)}
           >
-            <Icon className="size-4" aria-hidden="true" />
+            <Icon className="size-4 shrink-0" aria-hidden="true" />
             <span
               aria-hidden="true"
-              className="hidden w-0 shrink-0 overflow-hidden text-sm whitespace-nowrap opacity-0 motion-reduce:transition-none sm:inline-block sm:transition-[opacity,margin] sm:duration-[120ms] sm:group-hover/rail:ml-2.5 sm:group-hover/rail:w-auto sm:group-hover/rail:opacity-100 sm:group-has-[:focus-visible]/rail:ml-2.5 sm:group-has-[:focus-visible]/rail:w-auto sm:group-has-[:focus-visible]/rail:opacity-100"
+              className="shrink-0 text-xs whitespace-nowrap sm:inline-block sm:w-0 sm:overflow-hidden sm:opacity-0 sm:transition-[opacity,margin] sm:duration-[120ms] sm:group-hover/rail:ml-2.5 sm:group-hover/rail:w-auto sm:group-hover/rail:opacity-100 sm:group-has-[:focus-visible]/rail:ml-2.5 sm:group-has-[:focus-visible]/rail:w-auto sm:group-has-[:focus-visible]/rail:opacity-100"
             >
               {option.label}
             </span>
+            <span
+              aria-hidden="true"
+              className={cn(
+                "absolute bottom-0 left-1/2 h-[2px] -translate-x-1/2 rounded-full bg-foreground transition-all duration-300 sm:hidden",
+                active ? "w-10" : "w-0"
+              )}
+            />
           </button>
         )
       })}
@@ -219,16 +269,19 @@ function PromptModeTabs({
     <div className={className} role="group" aria-label="Creation mode">
       {modes.map((option) => {
         const Icon = option.icon
+        const active = option.id === mode
         return (
           <button
             key={option.id}
             type="button"
-            className={modeTab({ active: option.id === mode })}
-            aria-pressed={option.id === mode}
+            className={modeTab({ active })}
+            aria-pressed={active}
             onClick={() => onSelect(option.id)}
           >
-            <Icon className="size-3.5" aria-hidden="true" />
-            {option.label}
+            <span className={modeIcon({ active })}>
+              <Icon className="size-4 sm:size-3.5" aria-hidden="true" />
+            </span>
+            <span className={modeLabel({ active })}>{option.label}</span>
           </button>
         )
       })}
@@ -256,21 +309,32 @@ function PromptEditorMediaRail({
   kind,
   onSelect,
 }: PromptEditorMediaRailProps) {
-  const rail = (
-    <div className={styles.rail()}>
-      <MediaKindButtons kind={kind} onSelect={onSelect} />
-    </div>
+  const lastActive = KINDS[KINDS.length - 1]?.id === kind
+  const railContent = (
+    <>
+      <div className="no-scrollbar flex h-full min-w-0 items-center overflow-x-auto overflow-y-hidden rounded-tl-xl bg-card/90 sm:contents">
+        <MediaKindButtons kind={kind} onSelect={onSelect} />
+      </div>
+      <div className="relative h-full shrink-0 sm:hidden">
+        {lastActive ? (
+          <div className="absolute top-0 left-0 h-full">
+            <RailCorner className="h-full w-auto text-card" />
+          </div>
+        ) : null}
+        <RailCorner className="h-full w-auto text-card/90" />
+      </div>
+    </>
   )
 
   if (variant === "inline") {
     return (
       <div
-        className={styles.railSlot()}
+        className={styles.rail()}
         role="group"
         aria-label="Media type"
         data-slot="prompt-editor-rail"
       >
-        {rail}
+        {railContent}
       </div>
     )
   }
@@ -283,7 +347,7 @@ function PromptEditorMediaRail({
       data-slot="prompt-editor-rail"
       inert={!expanded}
     >
-      {rail}
+      <div className={styles.rail()}>{railContent}</div>
     </div>
   )
 }
@@ -325,7 +389,7 @@ function PromptEditorSurface({
       </span>
       <button
         type="button"
-        className={styles.reset()}
+        className={cn(styles.reset(), !isDocked && "max-sm:hidden")}
         aria-label="Clear prompt"
         title="Clear prompt"
         onClick={onPromptClear}
@@ -336,7 +400,12 @@ function PromptEditorSurface({
   )
 
   const header = (
-    <div className={styles.header()}>
+    <div
+      className={cn(
+        styles.header(),
+        isDocked ? "border-b border-white/[0.06]" : styles.inlineHeader()
+      )}
+    >
       <PromptModeTabs
         className={styles.modes()}
         kind={kind}
@@ -353,7 +422,17 @@ function PromptEditorSurface({
         >
           <ChevronDown className="size-4" aria-hidden="true" />
         </button>
-      ) : null}
+      ) : (
+        <button
+          type="button"
+          className={cn(styles.reset(), "shrink-0 sm:hidden")}
+          aria-label="Clear prompt"
+          title="Clear prompt"
+          onClick={onPromptClear}
+        >
+          <RotateCcw className="size-3.5" aria-hidden="true" />
+        </button>
+      )}
     </div>
   )
 
@@ -435,7 +514,13 @@ function PromptEditorSurface({
   )
 
   const body = (
-    <div className={isDocked ? dockBody({ expanded }) : styles.body()}>
+    <div
+      className={
+        isDocked
+          ? dockBody({ expanded })
+          : cn(styles.body(), styles.inlineBody())
+      }
+    >
       {promptRow}
       {isDocked ? reveal(toolbar) : toolbar}
     </div>
@@ -518,4 +603,8 @@ interface PromptModeTabsProps {
 
 interface PromptGenerateButtonProps {
   disabled: boolean
+}
+
+interface RailCornerProps {
+  className?: string
 }
