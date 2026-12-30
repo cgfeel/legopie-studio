@@ -1,4 +1,5 @@
 import { TooltipProvider } from "@legopie/ui/components/tooltip"
+import { CenterToast } from "@legopie/ui/web/toast"
 
 import type { Metadata, Viewport } from "next"
 import type { ReactNode } from "react"
@@ -21,6 +22,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className="dark">
       <body>
+        <CenterToast />
         <TooltipProvider>{children}</TooltipProvider>
       </body>
     </html>
