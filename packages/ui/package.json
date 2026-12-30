@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "storybook": "storybook dev -p 6006",
     "storybook:lan": "storybook dev --host 0.0.0.0 -p 6006 --no-open",
+    "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -41,12 +42,16 @@
   },
   "exports": {
     "./components/*": "./src/components/*.tsx",
+    "./fill": "./src/web/icons/fill.ts",
     "./globals.css": "./src/styles/globals.css",
+    "./hooks/*": "./src/hooks/*.ts",
     "./lib/*": "./src/lib/*.ts",
+    "./lucide": "./src/web/icons/lucide.ts",
     "./postcss.config": "./postcss.config.mjs",
-    "./web/brand": "./src/web/brand/index.tsx",
-    "./web/prompt-editor": "./src/web/prompt-editor/index.tsx",
     "./web/*": "./src/web/*.tsx",
-    "./hooks/*": "./src/hooks/*.ts"
+    "./web/brand": "./src/web/brand/index.tsx",
+    "./web/icons/fill": "./src/web/icons/fill.ts",
+    "./web/icons/lucide": "./src/web/icons/lucide.ts",
+    "./web/prompt-editor": "./src/web/prompt-editor/index.tsx"
   }
 }
