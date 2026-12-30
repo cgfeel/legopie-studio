@@ -52,6 +52,7 @@
     "./web/brand": "./src/web/brand/index.tsx",
     "./web/icons/fill": "./src/web/icons/fill.ts",
     "./web/icons/lucide": "./src/web/icons/lucide.ts",
-    "./web/prompt-editor": "./src/web/prompt-editor/index.tsx"
+    "./web/prompt-editor": "./src/web/prompt-editor/index.tsx",
+    "./web/toast": "./src/web/toast.tsx"
   }
 }
