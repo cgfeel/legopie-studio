@@ -33,10 +33,10 @@ const editorChrome = tv({
     dockShell:
       "pointer-events-auto relative flex w-full max-w-[820px] items-stretch justify-center",
     layout:
-      "relative flex w-full flex-col gap-1.5 sm:min-h-[200px] sm:flex-row",
+      "relative flex w-full flex-col gap-1.5 sm:grid sm:min-h-[200px] sm:grid-cols-[53px_minmax(0,1fr)] sm:gap-x-1 sm:gap-y-0",
     notice: "mt-2 text-center text-xs text-white/40",
     panel:
-      "min-w-0 flex-1 overflow-hidden sm:rounded-[24px] sm:border sm:border-white/[0.08] sm:bg-[radial-gradient(130%_120%_at_50%_0%,rgba(228,182,92,0.07),transparent_45%),linear-gradient(180deg,rgba(13,28,23,0.96),rgba(7,17,14,0.98))] sm:shadow-[0_36px_90px_-52px_rgba(0,0,0,0.95)] sm:backdrop-blur-xl",
+      "min-w-0 flex-1 overflow-hidden sm:col-start-2 sm:row-start-1 sm:rounded-[24px] sm:border sm:border-white/[0.08] sm:bg-[radial-gradient(130%_120%_at_50%_0%,rgba(228,182,92,0.07),transparent_45%),linear-gradient(180deg,rgba(13,28,23,0.96),rgba(7,17,14,0.98))] sm:shadow-[0_36px_90px_-52px_rgba(0,0,0,0.95)] sm:backdrop-blur-xl",
     root: "relative mx-auto w-full max-w-[820px] max-sm:pt-10",
   },
 })

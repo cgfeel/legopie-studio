@@ -79,7 +79,7 @@ const editorSurface = tv({
       "min-h-[53px] flex-1 resize-none rounded-none border-0 bg-transparent p-0 text-sm leading-[22px] text-foreground shadow-none placeholder:text-white/35 focus-visible:border-transparent focus-visible:ring-0 aria-invalid:ring-0 dark:bg-transparent",
     promptMeta: "flex items-center justify-end gap-2 pt-1",
     promptRow: "flex w-full items-start gap-2",
-    rail: "group/rail absolute top-0 left-0 z-10 flex h-10 max-w-full shrink-0 -translate-y-full items-center sm:top-auto sm:right-0 sm:bottom-0 sm:left-auto sm:h-full sm:max-h-[200px] sm:w-[53px] sm:translate-y-0 sm:flex-col sm:justify-center sm:gap-1.5 sm:overflow-hidden sm:rounded-[24px] sm:border sm:border-white/[0.08] sm:bg-[radial-gradient(120%_120%_at_50%_0%,rgba(228,182,92,0.06),transparent_45%),linear-gradient(180deg,rgba(13,28,23,0.97),rgba(7,17,14,0.98))] sm:p-1 sm:shadow-[0_24px_64px_rgba(0,0,0,0.4)] sm:backdrop-blur-xl sm:transition-[width] sm:duration-[120ms] sm:ease-[cubic-bezier(0.2,0.8,0.2,1)] sm:hover:w-[122px] sm:has-[:focus-visible]:w-[122px] sm:motion-reduce:transition-none",
+    rail: "group/rail absolute top-0 left-0 z-10 flex h-10 max-w-full shrink-0 -translate-y-full items-center sm:top-auto sm:right-0 sm:bottom-0 sm:left-auto sm:h-full sm:max-h-[200px] sm:w-[53px] sm:max-w-none sm:translate-y-0 sm:flex-col sm:justify-center sm:gap-1.5 sm:overflow-hidden sm:rounded-[24px] sm:border sm:border-white/[0.08] sm:bg-[radial-gradient(120%_120%_at_50%_0%,rgba(228,182,92,0.06),transparent_45%),linear-gradient(180deg,rgba(13,28,23,0.97),rgba(7,17,14,0.98))] sm:p-1 sm:shadow-[0_24px_64px_rgba(0,0,0,0.4)] sm:backdrop-blur-xl sm:transition-[width] sm:duration-[120ms] sm:ease-[cubic-bezier(0.2,0.8,0.2,1)] sm:hover:w-[122px] sm:has-[:focus-visible]:w-[122px] sm:motion-reduce:transition-none",
     reset:
       "flex size-5 items-center justify-center rounded-[5px] text-white/35 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
     settings: "flex items-center gap-2 text-xs text-white/60",
@@ -310,6 +310,10 @@ function PromptEditorMediaRail({
   onSelect,
 }: PromptEditorMediaRailProps) {
   const lastActive = KINDS[KINDS.length - 1]?.id === kind
+  const inlineRailClass = cn(
+    styles.rail(),
+    "sm:top-0 sm:right-0 sm:bottom-auto sm:left-auto sm:col-start-1 sm:col-end-2 sm:row-start-1 sm:row-end-2"
+  )
   const railContent = (
     <>
       <div className="no-scrollbar flex h-full min-w-0 items-center overflow-x-auto overflow-y-hidden rounded-tl-xl bg-card/90 sm:contents">
@@ -329,7 +333,7 @@ function PromptEditorMediaRail({
   if (variant === "inline") {
     return (
       <div
-        className={styles.rail()}
+        className={inlineRailClass}
         role="group"
         aria-label="Media type"
         data-slot="prompt-editor-rail"
