@@ -4,6 +4,7 @@ import {
   PromptEditorDock,
   PromptEditorProvider,
 } from "../web/prompt-editor"
+import { CenterToast } from "../web/toast"
 
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import type { ComponentProps } from "react"
@@ -16,6 +17,14 @@ const meta = {
     imageModel: "Qwen-Image 3.0",
     videoModel: "Wan 3.0 Video Prime",
   },
+  decorators: [
+    (Story) => (
+      <>
+        <Story />
+        <CenterToast />
+      </>
+    ),
+  ],
 } satisfies Meta<typeof PromptEditor>
 
 const Default: Story = {}

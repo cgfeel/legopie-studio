@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react"
 import { cn, tv } from "../../lib/utils"
+import { toast } from "../toast"
 import { EMPTY_DOCK_STORE } from "./dockStore"
 import {
   DEFAULT_PROMPT_EDITOR_VALUE,
@@ -28,13 +29,10 @@ const editorChrome = tv({
       "min-w-0 flex-1 overflow-hidden rounded-[22px] border border-white/[0.1] bg-[radial-gradient(120%_140%_at_50%_0%,rgba(228,182,92,0.08),transparent_42%),linear-gradient(180deg,rgba(13,28,23,0.97),rgba(7,17,14,0.99))] shadow-[0_24px_70px_-28px_rgba(0,0,0,0.95)] backdrop-blur-xl",
     dockedRoot:
       "pointer-events-auto flex w-full max-w-[820px] flex-col items-center gap-2",
-    dockNotice:
-      "rounded-full border border-white/[0.08] bg-[#0a1713]/95 px-3 py-1 text-xs text-white/55 shadow-[0_12px_30px_-18px_rgba(0,0,0,0.9)] backdrop-blur",
     dockShell:
       "pointer-events-auto relative flex w-full max-w-[820px] items-stretch justify-center",
     layout:
       "relative flex w-full flex-col gap-1.5 sm:grid sm:min-h-[200px] sm:grid-cols-[53px_minmax(0,1fr)] sm:gap-x-1 sm:gap-y-0",
-    notice: "mt-2 text-center text-xs text-white/40",
     panel:
       "min-w-0 flex-1 overflow-hidden sm:col-start-2 sm:row-start-1 sm:rounded-[24px] sm:border sm:border-white/[0.08] sm:bg-[radial-gradient(130%_120%_at_50%_0%,rgba(228,182,92,0.07),transparent_45%),linear-gradient(180deg,rgba(13,28,23,0.96),rgba(7,17,14,0.98))] sm:shadow-[0_36px_90px_-52px_rgba(0,0,0,0.95)] sm:backdrop-blur-xl",
     root: "relative mx-auto w-full max-w-[820px] max-sm:pt-10",
@@ -87,7 +85,6 @@ function PromptEditor({
   const inlineFormRef = useRef<HTMLFormElement>(null)
   const dockRootRef = useRef<HTMLDivElement>(null)
   const dockPromptRef = useRef<HTMLTextAreaElement>(null)
-  const [notice, setNotice] = useState<string | null>(null)
   const [expanded, setExpanded] = useState(false)
   const isInline = presentation === "inline"
   const isDocked = !isInline
@@ -140,17 +137,14 @@ function PromptEditor({
 
   function selectKind(next: PromptEditorKind) {
     updateValue({ ...value, kind: next, mode: "text" })
-    setNotice(null)
   }
 
   function selectMode(next: PromptEditorMode) {
     updateValue({ ...value, mode: next })
-    setNotice(null)
   }
 
   function handlePromptChange(next: string) {
     updateValue({ ...value, prompt: next })
-    setNotice(null)
   }
 
   function handlePromptClear() {
@@ -158,7 +152,7 @@ function PromptEditor({
   }
 
   function handleAddMedia() {
-    setNotice("Reference media is not connected yet.")
+    toast.add({ title: "Reference media is not connected yet." })
   }
 
   function handleDockClick(event: MouseEvent<HTMLFormElement>) {
@@ -182,7 +176,7 @@ function PromptEditor({
     const text = prompt.trim()
     if (!text) return
     if (!onSubmit) {
-      setNotice("Generation is not connected yet.")
+      toast.add({ title: "Generation is not connected yet." })
       return
     }
     onSubmit({ prompt: text, kind, mode, model })
@@ -208,11 +202,6 @@ function PromptEditor({
         data-slot="prompt-editor-docked"
         data-expanded={expanded}
       >
-        {notice ? (
-          <p className={styles.dockNotice()} role="status">
-            {notice}
-          </p>
-        ) : null}
         <div className={styles.dockShell()}>
           <PromptEditorMediaRail
             variant="docked"
@@ -268,12 +257,6 @@ function PromptEditor({
           />
         </div>
       </div>
-
-      {notice ? (
-        <p className={styles.notice()} role="status">
-          {notice}
-        </p>
-      ) : null}
     </form>
   )
 }
