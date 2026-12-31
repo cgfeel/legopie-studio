@@ -15,14 +15,14 @@ member ordering. Rule behavior is also summarized in the root `AGENTS.md`.
 
 Two rules use the TypeScript type checker:
 
-- `conventions/sort-object-properties`: object literal properties, JSX attributes,
-  and destructuring rest placement.
+- `conventions/sort-object-properties`: object literal properties, object destructuring
+  properties, and JSX attributes.
 - `conventions/sort-type-members`: members of `interface` declarations and object type
   literals (`type X = { ... }`).
 
-`conventions/sort-object-properties` provides a fixer for object literals and JSX
-attributes. The fixer skips nodes that contain comments so comments stay attached to their
-properties. Its destructuring rest check remains report-only.
+`conventions/sort-object-properties` provides a fixer for object literals, object
+destructuring patterns, and JSX attributes. The fixer skips nodes that contain comments
+so comments stay attached to their properties.
 
 Reordering is treated as safe under these repository conventions:
 
@@ -87,8 +87,9 @@ therefore belongs to the last section. The fixer reorders JSX attributes in plac
 skips opening elements that contain comments. Namespaced attributes and duplicate
 attribute names are skipped.
 
-Object destructuring does not reorder properties; it only enforces that a rest property
-(`...rest`) is last.
+Object destructuring patterns use the same non-shorthand → shorthand section and
+type-group ordering for their named properties. Rest properties (`...rest`) must be last;
+the fixer moves them to the end when they are not.
 
 ### Type classification
 

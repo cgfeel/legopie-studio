@@ -115,7 +115,8 @@ for their ordering, type classification, scope, and performance tradeoffs.
 Do not rely on `Object.keys()` / `Object.values()` ordering. When order matters, add an explicit
 `index` field to the object and sort by it. Property and JSX attribute expressions must be
 order-independent and return the same value on every evaluation; `sort-object-properties` therefore
-auto-fixes object literals and JSX attributes (skipping nodes that contain comments).
+auto-fixes object literals, object destructuring patterns, and JSX attributes (skipping nodes that
+contain comments). Object spread properties go first, while destructuring rest properties stay last.
 
 Ternary expressions may be nested at most one level deep; the outermost expression is reported with
 its detected depth.
