@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import {
   createDockStore,
   EMPTY_DOCK_STORE,
-} from "../src/web/prompt-editor/dockStore"
+} from "../src/web/media-editor/dockStore"
 
 const VIEWPORT_HEIGHT = 800
 

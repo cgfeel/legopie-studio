@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react"
 import { cn } from "../../lib/utils"
 import { EMPTY_DOCK_STORE } from "./dockStore"
-import { usePromptEditorContext } from "./prompt-editor-context"
+import { usePromptEditorContext } from "./media-editor-context"
 
 import type { FC, PropsWithChildren } from "react"
 

@@ -259,9 +259,9 @@ function MediaKindButtons({ kind, onSelect }: MediaKindButtonsProps) {
 }
 
 function PromptModeTabs({
+  className,
   kind,
   mode,
-  className,
   onSelect,
 }: PromptModeTabsProps) {
   const modes = kind === "video" ? VIDEO_MODES : IMAGE_MODES
@@ -304,9 +304,9 @@ function PromptGenerateButton({ disabled }: PromptGenerateButtonProps) {
 }
 
 function PromptEditorMediaRail({
-  variant,
   expanded,
   kind,
+  variant,
   onSelect,
 }: PromptEditorMediaRailProps) {
   const lastActive = KINDS[KINDS.length - 1]?.id === kind
@@ -343,6 +343,7 @@ function PromptEditorMediaRail({
     )
   }
 
+  // inert: 浏览器让该元素及其后代不可聚焦、不可点击、不可选中，并从无障碍树中移除。
   return (
     <div
       aria-label="Media type"
@@ -357,22 +358,22 @@ function PromptEditorMediaRail({
 }
 
 function PromptEditorSurface({
-  variant,
   expanded,
-  locked,
   kind,
+  locked,
   mode,
-  prompt,
   model,
-  settings,
+  prompt,
   promptId,
   promptRef,
+  settings,
+  variant,
+  onAddMedia,
+  onCollapse,
+  onFocusPrompt,
   onModeSelect,
   onPromptChange,
   onPromptClear,
-  onAddMedia,
-  onFocusPrompt,
-  onCollapse,
 }: PromptEditorSurfaceProps) {
   const isDocked = variant === "docked"
 

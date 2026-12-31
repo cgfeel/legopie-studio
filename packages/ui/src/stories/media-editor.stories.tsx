@@ -3,7 +3,7 @@ import {
   PromptEditor,
   PromptEditorDock,
   PromptEditorProvider,
-} from "../web/prompt-editor"
+} from "../web/media-editor"
 import { CenterToast } from "../web/toast"
 
 import type { Meta, StoryObj } from "@storybook/react-vite"

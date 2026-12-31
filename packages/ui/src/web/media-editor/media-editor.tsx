@@ -7,17 +7,14 @@ import { EMPTY_DOCK_STORE } from "./dockStore"
 import {
   DEFAULT_PROMPT_EDITOR_VALUE,
   usePromptEditorContext,
-} from "./prompt-editor-context"
+} from "./media-editor-context"
 import {
   PromptEditorMediaRail,
   PromptEditorSurface,
-} from "./prompt-editor-surface"
+} from "./media-editor-surface"
 
-import type { PromptEditorValue } from "./prompt-editor-context"
-import type {
-  PromptEditorKind,
-  PromptEditorMode,
-} from "./prompt-editor-surface"
+import type { PromptEditorValue } from "./media-editor-context"
+import type { PromptEditorKind, PromptEditorMode } from "./media-editor-surface"
 import type { FormEvent, MouseEvent } from "react"
 
 const VIDEO_SETTINGS = "720p · 16:9 · 5s · 1"
@@ -57,12 +54,12 @@ const dockPanel = tv({
  * component never creates a second copy by itself.
  */
 function PromptEditor({
-  className,
-  imageModel = "Qwen-Image 3.0",
-  videoModel = "Wan 3.0 Video Prime",
-  presentation = "inline",
-  defaultValue = DEFAULT_PROMPT_EDITOR_VALUE,
   inert: inertProp,
+  className,
+  defaultValue = DEFAULT_PROMPT_EDITOR_VALUE,
+  imageModel = "Qwen-Image 3.0",
+  presentation = "inline",
+  videoModel = "Wan 3.0 Video Prime",
   onSubmit,
 }: PromptEditorProps) {
   const promptId = useId()
@@ -71,9 +68,9 @@ function PromptEditor({
 
   const [localValue, setLocalValue] = useState(defaultValue)
   const {
+    setValue: setSharedValue,
     store = EMPTY_DOCK_STORE,
     value = localValue,
-    setValue: setSharedValue,
   } = shared ?? {}
 
   const visible = useSyncExternalStore(
@@ -280,8 +277,5 @@ export interface PromptEditorProps {
   onSubmit?: (draft: PromptEditorDraft) => void
 }
 
-export type {
-  PromptEditorKind,
-  PromptEditorMode,
-} from "./prompt-editor-surface"
-export type { PromptEditorValue } from "./prompt-editor-context"
+export type { PromptEditorKind, PromptEditorMode } from "./media-editor-surface"
+export type { PromptEditorValue } from "./media-editor-context"

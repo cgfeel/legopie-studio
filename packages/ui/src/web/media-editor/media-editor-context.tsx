@@ -3,10 +3,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react"
 import { createDockStore } from "./dockStore"
 
-import type {
-  PromptEditorKind,
-  PromptEditorMode,
-} from "./prompt-editor-surface"
+import type { PromptEditorKind, PromptEditorMode } from "./media-editor-surface"
 import type { Dispatch, FC, PropsWithChildren, SetStateAction } from "react"
 
 const DEFAULT_PROMPT_EDITOR_VALUE: PromptEditorValue = {

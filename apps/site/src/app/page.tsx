@@ -3,7 +3,7 @@ import {
   PromptEditor,
   PromptEditorDock,
   PromptEditorProvider,
-} from "@legopie/ui/web/prompt-editor"
+} from "@legopie/ui/web/media-editor"
 
 const imageModel = alibabaModels.find((model) => model.kind === "image")
 const videoModel = alibabaModels.find((model) => model.kind === "video")
