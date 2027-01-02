@@ -8,6 +8,21 @@ const styles = tv({
     shape: "inline",
   },
   slots: {
+    borderImg: ["h-full", "w-auto"],
+    corner: ["relative", "h-full", "shrink-0", "sm:hidden"],
+    lastBorder: ["absolute", "top-0", "left-0", "h-full"],
+    menubar: [
+      "no-scrollbar",
+      "flex",
+      "h-full",
+      "min-w-0",
+      "items-center",
+      "overflow-x-auto",
+      "overflow-y-hidden",
+      "rounded-tl-xl",
+      "bg-card/90",
+      "sm:contents",
+    ],
     rail: [
       "group/rail",
       "absolute",
@@ -78,13 +93,13 @@ const styles = tv({
   },
 })
 
-const { base, rail } = styles()
+const { base, borderImg, corner, lastBorder, menubar, rail } = styles()
 
 const RailCorner: FC<{ className?: string }> = ({ className }) => {
   return (
     <svg
       aria-hidden="true"
-      className={className}
+      className={borderImg({ className })}
       fill="none"
       viewBox="0 0 30 40"
     >
@@ -110,16 +125,18 @@ const PromptEditorMediaRail: FC<PromptEditorMediaRailProps> = ({
       data-slot="prompt-editor-rail"
       role="group"
     >
-      <div className="no-scrollbar flex h-full min-w-0 items-center overflow-x-auto overflow-y-hidden rounded-tl-xl bg-card/90 sm:contents">
-        {menu}
-      </div>
-      <div className="relative h-full shrink-0 sm:hidden">
-        {lastActive ? (
-          <div className="absolute top-0 left-0 h-full">
-            <RailCorner className="h-full w-auto text-card" />
+      <div className={menubar()}>{menu}</div>
+      {/**
+       * 两个 RailCorner 只是为了在最后一个 tab 激活时把右侧收尾角从半透明换成不透明，
+       * 避免和激活项底色产生色差；没有别的功能意义，去掉也不影响使用。
+       */}
+      <div className={corner()}>
+        {lastActive && (
+          <div className={lastBorder()}>
+            <RailCorner className="text-card" />
           </div>
-        ) : null}
-        <RailCorner className="h-full w-auto text-card/90" />
+        )}
+        <RailCorner className="text-card/90" />
       </div>
     </div>
   </div>
