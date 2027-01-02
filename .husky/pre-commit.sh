@@ -21,14 +21,14 @@ fi
 echo "[pre-commit] prettier --check（${#files[@]} 个暂存文件）"
 pnpm exec prettier --check --ignore-unknown -- "${files[@]}"
 
-ts_files=()
+code_files=()
 for file in "${files[@]}"; do
   case "$file" in
-    *.ts|*.tsx|*.js|*.jsx|*.mjs|*.cjs) ts_files+=("$file") ;;
+    *.ts|*.tsx|*.mts|*.cts|*.js|*.jsx|*.mjs|*.cjs) code_files+=("$file") ;;
   esac
 done
 
-if [ ${#ts_files[@]} -eq 0 ]; then
+if [ ${#code_files[@]} -eq 0 ]; then
   exit 0
 fi
 
@@ -48,7 +48,7 @@ run_eslint() {
 
 for pkg_dir in apps/site packages/core packages/providers packages/ui; do
   pkg_files=()
-  for file in "${ts_files[@]}"; do
+  for file in "${code_files[@]}"; do
     case "$file" in
       "$pkg_dir"/*) pkg_files+=("$file") ;;
     esac
