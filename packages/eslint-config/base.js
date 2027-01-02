@@ -28,8 +28,10 @@ export const config = [
           fixStyle: "separate-type-imports",
         },
       ],
+      "@typescript-eslint/no-shadow": "error",
       "@typescript-eslint/no-unused-vars": "off",
       "conventions/max-ternary-depth": "error",
+      "conventions/no-inline-param-default": "error",
       "conventions/no-inline-value-exports": "error",
       "conventions/order-module-statements": "error",
       "conventions/sort-export-specifiers": "error",
@@ -94,6 +96,17 @@ export const config = [
           ignoreRestSiblings: true,
         },
       ],
+    },
+  },
+  {
+    files: ["**/*.{js,jsx,mjs,cjs}"],
+    rules: {
+      "no-shadow": "error",
+    },
+  },
+  {
+    rules: {
+      "no-param-reassign": ["error", { props: true }],
     },
   },
   {

@@ -313,6 +313,164 @@ ruleTester.run(
   }
 )
 
+ruleTester.run(
+  "no-inline-param-default",
+  conventions.rules["no-inline-param-default"],
+  {
+    valid: [
+      "function f({ value = DEFAULT_VALUE }) {}",
+      "function f({ value = DEFAULTS.value }) {}",
+      'function f({ value = "text", count = 0, enabled = true }) {}',
+      "const C = ({ value = EMPTY }: Props) => null",
+      "function useThing({ value = EMPTY }) {}",
+      "function f() { const value = {}; return value }",
+      {
+        code: "function f({ value = {} }) {}",
+        options: [{ allow: ["^\\{\\}$"] }],
+      },
+      {
+        code: "function f({ value = Object.freeze({}) }) {}",
+        options: [{ allow: ["^Object\\.freeze\\("] }],
+      },
+      {
+        code: "function f({ value = makeValue() }) {}",
+        options: [{ allow: ["^makeValue\\("] }],
+      },
+    ],
+    invalid: [
+      {
+        code: 'function C({ defaultValue = { kind: "video", mode: "text", prompt: "" } }) {}',
+        errors: [
+          {
+            messageId: "inlineDefault",
+            data: { kind: "object", name: "defaultValue" },
+          },
+        ],
+      },
+      {
+        code: "function C({ items = [] }) {}",
+        errors: [
+          {
+            messageId: "inlineDefault",
+            data: { kind: "array", name: "items" },
+          },
+        ],
+      },
+      {
+        code: "function C({ onClick = () => {} }) {}",
+        errors: [
+          {
+            messageId: "inlineDefault",
+            data: { kind: "function", name: "onClick" },
+          },
+        ],
+      },
+      {
+        code: "function C({ callback = function () {} }) {}",
+        errors: [
+          {
+            messageId: "inlineDefault",
+            data: { kind: "function", name: "callback" },
+          },
+        ],
+      },
+      {
+        code: "function C({ value = new Map() }) {}",
+        errors: [
+          {
+            messageId: "inlineDefault",
+            data: { kind: "object from new", name: "value" },
+          },
+        ],
+      },
+      {
+        code: "function C({ value = makeValue() }) {}",
+        errors: [
+          {
+            messageId: "inlineDefault",
+            data: { kind: "call result", name: "value" },
+          },
+        ],
+      },
+      {
+        code: "function C({ value = Object.freeze({}) }) {}",
+        errors: [
+          {
+            messageId: "inlineDefault",
+            data: { kind: "call result", name: "value" },
+          },
+        ],
+      },
+      {
+        code: "function C({ value = tag`x` }) {}",
+        errors: [
+          {
+            messageId: "inlineDefault",
+            data: { kind: "tagged template result", name: "value" },
+          },
+        ],
+      },
+      {
+        code: "function C({ value = /x/ }) {}",
+        errors: [
+          {
+            messageId: "inlineDefault",
+            data: { kind: "regular expression", name: "value" },
+          },
+        ],
+      },
+      {
+        code: "function C({ value = cond ? {} : [] }) {}",
+        errors: [
+          { messageId: "inlineDefault" },
+          { messageId: "inlineDefault" },
+        ],
+      },
+      {
+        code: "function C({ value = base ?? {} }) {}",
+        errors: [{ messageId: "inlineDefault" }],
+      },
+      {
+        code: "function C({ value = {} as Props }) {}",
+        errors: [{ messageId: "inlineDefault" }],
+      },
+      {
+        code: "const C = ({ value = {} }: Props) => null",
+        errors: [{ messageId: "inlineDefault" }],
+      },
+      {
+        code: "function useThing({ value = {} }) {}",
+        errors: [{ messageId: "inlineDefault" }],
+      },
+      {
+        code: "function f(opts = {}) {}",
+        errors: [
+          {
+            messageId: "inlineDefault",
+            data: { kind: "object", name: "opts" },
+          },
+        ],
+      },
+      {
+        code: "function C({ options: { value = [] } = {} }) {}",
+        errors: [
+          { messageId: "inlineDefault" },
+          { messageId: "inlineDefault" },
+        ],
+      },
+      {
+        code: "class A { constructor(private opts = {}) {} }",
+        errors: [
+          {
+            messageId: "inlineDefault",
+            data: { kind: "object", name: "opts" },
+          },
+        ],
+      },
+    ],
+  }
+)
+
 ruleTester.run("max-ternary-depth", conventions.rules["max-ternary-depth"], {
   valid: [
     "const value = a ? b : c",

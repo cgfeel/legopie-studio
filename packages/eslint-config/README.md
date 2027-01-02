@@ -21,6 +21,8 @@ the workspace.
 - `@typescript-eslint/consistent-type-imports` with separate type imports
 - `perfectionist/sort-imports` and `perfectionist/sort-named-imports`
 - `unused-imports/no-unused-imports` and `unused-imports/no-unused-vars`
+- `no-shadow` for JavaScript and `@typescript-eslint/no-shadow` for TypeScript
+- `no-param-reassign` with `props: true`
 - a blank line after `"use client"` / `"use server"` directives
 - ignores for `dist`, `.next`, `coverage`, and `node_modules`
 
@@ -157,6 +159,45 @@ Framework route exports can be allowed by name:
 ```
 
 This rule is report-only.
+
+### `conventions/no-inline-param-default`
+
+Parameter defaults are evaluated on every call. Object, array, function, class, `new`,
+call, tagged-template, and regular-expression literals there therefore create a fresh
+reference on every call, which invalidates effect and memo dependency comparisons. The
+rule warns for those defaults in every function, including components and hooks, whether
+the default belongs to a destructured prop or a plain parameter.
+
+```ts
+// Invalid: a new object/array/function/call result on every call
+function PromptEditor({
+  defaultValue = { kind: "video", mode: "text", prompt: "" },
+  items = [],
+  onOpen = () => {},
+  value = makeValue(),
+}) {}
+
+// Valid: module constant or other stable reference
+function PromptEditor({ defaultValue = DEFAULT_PROMPT_EDITOR_VALUE }) {}
+```
+
+Nested conditionals, logical expressions, sequences, and TypeScript assertions are
+inspected as well, so `base ?? {}` and `{} as Props` are also reported. Identifiers,
+member expressions, and primitive literals are allowed. Use `allow` with an array of
+regular expressions to allow specific expressions, for example a frozen empty object:
+
+```js
+{
+  rules: {
+    "conventions/no-inline-param-default": [
+      "error",
+      { allow: ["^Object\\.freeze\\("] },
+    ],
+  },
+}
+```
+
+The rule is report-only and enabled as `error` by `base`.
 
 ### `conventions/order-module-statements`
 
