@@ -8,13 +8,12 @@ import {
   DEFAULT_PROMPT_EDITOR_VALUE,
   usePromptEditorContext,
 } from "./media-editor-context"
-import {
-  PromptEditorMediaRail,
-  PromptEditorSurface,
-} from "./media-editor-surface"
+import PromptEditorMediaRail from "./media-editor-rail"
+import { PromptEditorSurface } from "./media-editor-surface"
 
 import type { PromptEditorValue } from "./media-editor-context"
-import type { PromptEditorKind, PromptEditorMode } from "./media-editor-surface"
+import type { PromptEditorMode } from "./media-editor-surface"
+import type { PromptEditorKind } from "./utils"
 import type { FormEvent, MouseEvent } from "react"
 
 const VIDEO_SETTINGS = "720p · 16:9 · 5s · 1"
@@ -277,5 +276,5 @@ export interface PromptEditorProps {
   onSubmit?: (draft: PromptEditorDraft) => void
 }
 
-export type { PromptEditorKind, PromptEditorMode } from "./media-editor-surface"
+export type { PromptEditorMode } from "./media-editor-surface"
 export type { PromptEditorValue } from "./media-editor-context"

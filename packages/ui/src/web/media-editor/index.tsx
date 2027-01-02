@@ -8,4 +8,5 @@ export { PromptEditorDock } from "./media-editor-dock"
 
 export type { PromptEditorDraft, PromptEditorProps } from "./media-editor"
 export type { PromptEditorValue } from "./media-editor-context"
-export type { PromptEditorKind, PromptEditorMode } from "./media-editor-surface"
+export type { PromptEditorMode } from "./media-editor-surface"
+export type { PromptEditorKind } from "./utils"

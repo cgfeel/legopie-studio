@@ -1,14 +1,6 @@
 "use client"
 
-import {
-  ArrowUp,
-  AudioLines,
-  Bot,
-  ChevronDown,
-  ImageIcon,
-  Plus,
-  RotateCcw,
-} from "lucide-react"
+import { ArrowUp, ChevronDown, Plus, RotateCcw } from "lucide-react"
 import { Button } from "../../components/button"
 import { Textarea } from "../../components/textarea"
 import { cn, tv } from "../../lib/utils"
@@ -18,9 +10,9 @@ import {
   Template,
   Transition,
   VideoEdit,
-  VideoPlay,
 } from "../icons/fill"
 
+import type { PromptEditorKind } from "./utils"
 import type { LucideIcon } from "lucide-react"
 import type { ReactNode, RefObject } from "react"
 
@@ -36,13 +28,6 @@ const IMAGE_MODES: PromptEditorModeOption[] = [
   { id: "text", label: "Text", icon: ImageText },
   { id: "reference", label: "Reference", icon: Reference },
   { id: "edit", label: "Edit", icon: VideoEdit },
-]
-
-const KINDS: PromptEditorKindOption[] = [
-  { id: "video", label: "Video", icon: VideoPlay },
-  { id: "image", label: "Image", icon: ImageIcon },
-  { disabled: true, id: "audio", label: "Audio", icon: AudioLines },
-  { disabled: true, id: "agent", label: "Agent", icon: Bot },
 ]
 
 const PROMPT_LIMIT = 20000
@@ -79,7 +64,6 @@ const editorSurface = tv({
       "min-h-[53px] flex-1 resize-none rounded-none border-0 bg-transparent p-0 text-sm leading-[22px] text-foreground shadow-none placeholder:text-white/35 focus-visible:border-transparent focus-visible:ring-0 aria-invalid:ring-0 dark:bg-transparent",
     promptMeta: "flex items-center justify-end gap-2 pt-1",
     promptRow: "flex w-full items-start gap-2",
-    rail: "group/rail absolute top-0 left-0 z-10 flex h-10 max-w-full shrink-0 -translate-y-full items-center sm:top-auto sm:right-0 sm:bottom-0 sm:left-auto sm:h-full sm:max-h-[200px] sm:w-[53px] sm:max-w-none sm:translate-y-0 sm:flex-col sm:justify-center sm:gap-1.5 sm:overflow-hidden sm:rounded-[24px] sm:border sm:border-white/[0.08] sm:bg-[radial-gradient(120%_120%_at_50%_0%,rgba(228,182,92,0.06),transparent_45%),linear-gradient(180deg,rgba(13,28,23,0.97),rgba(7,17,14,0.98))] sm:p-1 sm:shadow-[0_24px_64px_rgba(0,0,0,0.4)] sm:backdrop-blur-xl sm:transition-[width] sm:duration-[120ms] sm:ease-[cubic-bezier(0.2,0.8,0.2,1)] sm:hover:w-[122px] sm:has-[:focus-visible]:w-[122px] sm:motion-reduce:transition-none",
     reset:
       "flex size-5 items-center justify-center rounded-[5px] text-white/35 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
     settings: "flex items-center gap-2 text-xs text-white/60",
@@ -98,17 +82,6 @@ const dockReveal = tv({
     expanded: {
       false: "grid-rows-[0fr] opacity-0",
       true: "grid-rows-[1fr] opacity-100",
-    },
-  },
-})
-
-const dockRailReveal = tv({
-  base: "relative hidden shrink-0 opacity-0 transition-[opacity] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none sm:mr-1.5 sm:block sm:w-[53px]",
-  defaultVariants: { expanded: false },
-  variants: {
-    expanded: {
-      false: "pointer-events-none opacity-0",
-      true: "opacity-100",
     },
   },
 })
@@ -157,18 +130,6 @@ const dockPrompt = tv({
   },
 })
 
-const railButton = tv({
-  base: "relative flex h-full shrink-0 items-center gap-1 rounded-t-[10px] px-3 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-25 motion-reduce:transition-none sm:size-[42px] sm:justify-center sm:gap-0 sm:rounded-[14px] sm:px-3 sm:text-sm sm:duration-[120ms] sm:ease-[cubic-bezier(0.2,0.8,0.2,1)] sm:group-hover/rail:w-full sm:group-hover/rail:justify-start sm:group-has-[:focus-visible]/rail:w-full sm:group-has-[:focus-visible]/rail:justify-start",
-  defaultVariants: { active: false },
-  variants: {
-    active: {
-      false:
-        "text-white/55 hover:text-foreground sm:text-white/50 sm:group-hover/rail:text-white sm:group-has-[:focus-visible]/rail:text-white sm:hover:bg-white/[0.06] sm:hover:text-white",
-      true: "bg-card font-semibold text-foreground sm:rounded-[14px] sm:bg-foreground sm:font-medium sm:text-background sm:shadow-sm",
-    },
-  },
-})
-
 const modeTab = tv({
   base: "group/modeTab flex h-12 shrink-0 flex-col items-center justify-center gap-0 rounded-[8px] px-0 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-25 sm:h-7 sm:flex-row sm:gap-1.5 sm:px-2",
   defaultVariants: { active: false },
@@ -201,62 +162,6 @@ const modeLabel = tv({
     },
   },
 })
-
-function RailCorner({ className }: RailCornerProps) {
-  return (
-    <svg
-      aria-hidden="true"
-      className={className}
-      fill="none"
-      viewBox="0 0 30 40"
-    >
-      <path
-        d="M2.536 0c4.93 0 9.34 3.578 11.052 8.97l6.087 19.163C21.354 33.418 25.205 39.75 30 39.999H0V0z"
-        fill="currentColor"
-      />
-    </svg>
-  )
-}
-
-function MediaKindButtons({ kind, onSelect }: MediaKindButtonsProps) {
-  return (
-    <>
-      {KINDS.map((option) => {
-        const Icon = option.icon
-        const active = option.id === kind
-        return (
-          <button
-            aria-label={option.label}
-            aria-pressed={active}
-            className={railButton({ active })}
-            disabled={option.disabled}
-            key={option.id}
-            title={
-              option.disabled ? `${option.label} is coming later` : option.label
-            }
-            type="button"
-            onClick={() => onSelect(option.id as PromptEditorKind)}
-          >
-            <Icon aria-hidden="true" className="size-4 shrink-0" />
-            <span
-              aria-hidden="true"
-              className="shrink-0 text-xs whitespace-nowrap sm:inline-block sm:w-0 sm:overflow-hidden sm:opacity-0 sm:transition-[opacity,margin] sm:duration-[120ms] sm:group-hover/rail:ml-2.5 sm:group-hover/rail:w-auto sm:group-hover/rail:opacity-100 sm:group-has-[:focus-visible]/rail:ml-2.5 sm:group-has-[:focus-visible]/rail:w-auto sm:group-has-[:focus-visible]/rail:opacity-100"
-            >
-              {option.label}
-            </span>
-            <span
-              aria-hidden="true"
-              className={cn(
-                "absolute bottom-0 left-1/2 h-[2px] -translate-x-1/2 rounded-full bg-foreground transition-all duration-300 sm:hidden",
-                active ? "w-10" : "w-0"
-              )}
-            />
-          </button>
-        )
-      })}
-    </>
-  )
-}
 
 function PromptModeTabs({
   className,
@@ -300,60 +205,6 @@ function PromptGenerateButton({ disabled }: PromptGenerateButtonProps) {
     >
       <ArrowUp aria-hidden="true" />
     </Button>
-  )
-}
-
-function PromptEditorMediaRail({
-  expanded,
-  kind,
-  variant,
-  onSelect,
-}: PromptEditorMediaRailProps) {
-  const lastActive = KINDS[KINDS.length - 1]?.id === kind
-  const inlineRailClass = cn(
-    styles.rail(),
-    "sm:top-0 sm:right-0 sm:bottom-auto sm:left-auto sm:col-start-1 sm:col-end-2 sm:row-start-1 sm:row-end-2"
-  )
-  const railContent = (
-    <>
-      <div className="no-scrollbar flex h-full min-w-0 items-center overflow-x-auto overflow-y-hidden rounded-tl-xl bg-card/90 sm:contents">
-        <MediaKindButtons kind={kind} onSelect={onSelect} />
-      </div>
-      <div className="relative h-full shrink-0 sm:hidden">
-        {lastActive ? (
-          <div className="absolute top-0 left-0 h-full">
-            <RailCorner className="h-full w-auto text-card" />
-          </div>
-        ) : null}
-        <RailCorner className="h-full w-auto text-card/90" />
-      </div>
-    </>
-  )
-
-  if (variant === "inline") {
-    return (
-      <div
-        aria-label="Media type"
-        className={inlineRailClass}
-        data-slot="prompt-editor-rail"
-        role="group"
-      >
-        {railContent}
-      </div>
-    )
-  }
-
-  // inert: 浏览器让该元素及其后代不可聚焦、不可点击、不可选中，并从无障碍树中移除。
-  return (
-    <div
-      aria-label="Media type"
-      className={dockRailReveal({ expanded })}
-      data-slot="prompt-editor-rail"
-      inert={!expanded}
-      role="group"
-    >
-      <div className={styles.rail()}>{railContent}</div>
-    </div>
   )
 }
 
@@ -539,18 +390,7 @@ function PromptEditorSurface({
   )
 }
 
-export { PromptEditorMediaRail, PromptEditorSurface }
-
-/**
- * The media rail column. Inline it reserves the left edge of the composer;
- * docked it is the reveal layer beside the docked bar.
- */
-export interface PromptEditorMediaRailProps {
-  expanded: boolean
-  kind: PromptEditorKind
-  variant: "inline" | "docked"
-  onSelect: (kind: PromptEditorKind) => void
-}
+export { PromptEditorSurface }
 
 /**
  * The shared composer body used by both the in-flow editor and the dock. The
@@ -576,8 +416,6 @@ export interface PromptEditorSurfaceProps {
   onFocusPrompt?: () => void
 }
 
-export type PromptEditorKind = "video" | "image"
-
 export type PromptEditorMode =
   "text" | "reference" | "first-last" | "template" | "edit"
 
@@ -585,18 +423,6 @@ interface PromptEditorModeOption {
   id: PromptEditorMode
   label: string
   icon: LucideIcon
-}
-
-interface PromptEditorKindOption {
-  id: "video" | "image" | "audio" | "agent"
-  label: string
-  icon: LucideIcon
-  disabled?: boolean
-}
-
-interface MediaKindButtonsProps {
-  kind: PromptEditorKind
-  onSelect: (kind: PromptEditorKind) => void
 }
 
 interface PromptModeTabsProps {
@@ -608,8 +434,4 @@ interface PromptModeTabsProps {
 
 interface PromptGenerateButtonProps {
   disabled: boolean
-}
-
-interface RailCornerProps {
-  className?: string
 }
