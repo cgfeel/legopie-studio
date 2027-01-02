@@ -1,6 +1,13 @@
 "use client"
 
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react"
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react"
 import { cn, tv } from "../../lib/utils"
 import { toast } from "../toast"
 import { EMPTY_DOCK_STORE } from "./dockStore"
@@ -10,6 +17,8 @@ import {
 } from "./media-editor-context"
 import PromptEditorMediaRail from "./media-editor-rail"
 import { PromptEditorSurface } from "./media-editor-surface"
+import MediaKindButtons from "./media-kind-buttons"
+import { KINDS } from "./utils"
 
 import type { PromptEditorValue } from "./media-editor-context"
 import type { PromptEditorMode } from "./media-editor-surface"
@@ -190,6 +199,8 @@ function PromptEditor({
     settings,
   }
 
+  const lastActive = useMemo(() => KINDS[KINDS.length - 1]?.id === kind, [kind])
+
   if (isDocked) {
     return (
       <div
@@ -201,9 +212,9 @@ function PromptEditor({
         <div className={styles.dockShell()}>
           <PromptEditorMediaRail
             expanded={expanded}
-            kind={kind}
+            lastActive={lastActive}
+            menu={<MediaKindButtons kind={kind} onSelect={selectKind} />}
             variant="docked"
-            onSelect={selectKind}
           />
           <form
             aria-label="Docked prompt composer"
@@ -237,9 +248,9 @@ function PromptEditor({
     >
       <div className={styles.layout()}>
         <PromptEditorMediaRail
-          kind={kind}
+          lastActive={lastActive}
+          menu={<MediaKindButtons kind={kind} onSelect={selectKind} />}
           variant="inline"
-          onSelect={selectKind}
           expanded
         />
 

@@ -1,9 +1,6 @@
 import { tv } from "../../lib/utils"
-import MediaKindButtons from "./media-kind-buttons"
-import { KINDS } from "./utils"
 
-import type { PromptEditorKind } from "./utils"
-import type { FC } from "react"
+import type { FC, ReactNode } from "react"
 
 const styles = tv({
   base: ["sm:relative"],
@@ -99,38 +96,34 @@ const RailCorner: FC<{ className?: string }> = ({ className }) => {
   )
 }
 
+// inert: 浏览器让该元素及其后代不可聚焦、不可点击、不可选中，并从无障碍树中移除。
 const PromptEditorMediaRail: FC<PromptEditorMediaRailProps> = ({
   expanded,
-  kind,
+  lastActive,
+  menu,
   variant,
-  onSelect,
-}) => {
-  const lastActive = KINDS[KINDS.length - 1]?.id === kind
-
-  // inert: 浏览器让该元素及其后代不可聚焦、不可点击、不可选中，并从无障碍树中移除。
-  return (
-    <div className={base({ shape: variant })} inert={!expanded}>
-      <div
-        aria-label="Media type"
-        className={rail()}
-        data-slot="prompt-editor-rail"
-        role="group"
-      >
-        <div className="no-scrollbar flex h-full min-w-0 items-center overflow-x-auto overflow-y-hidden rounded-tl-xl bg-card/90 sm:contents">
-          <MediaKindButtons kind={kind} onSelect={onSelect} />
-        </div>
-        <div className="relative h-full shrink-0 sm:hidden">
-          {lastActive ? (
-            <div className="absolute top-0 left-0 h-full">
-              <RailCorner className="h-full w-auto text-card" />
-            </div>
-          ) : null}
-          <RailCorner className="h-full w-auto text-card/90" />
-        </div>
+}) => (
+  <div className={base({ shape: variant })} inert={!expanded}>
+    <div
+      aria-label="Media type"
+      className={rail()}
+      data-slot="prompt-editor-rail"
+      role="group"
+    >
+      <div className="no-scrollbar flex h-full min-w-0 items-center overflow-x-auto overflow-y-hidden rounded-tl-xl bg-card/90 sm:contents">
+        {menu}
+      </div>
+      <div className="relative h-full shrink-0 sm:hidden">
+        {lastActive ? (
+          <div className="absolute top-0 left-0 h-full">
+            <RailCorner className="h-full w-auto text-card" />
+          </div>
+        ) : null}
+        <RailCorner className="h-full w-auto text-card/90" />
       </div>
     </div>
-  )
-}
+  </div>
+)
 
 export default PromptEditorMediaRail
 
@@ -140,7 +133,7 @@ export default PromptEditorMediaRail
  */
 interface PromptEditorMediaRailProps {
   expanded: boolean
-  kind: PromptEditorKind
+  menu: ReactNode
   variant: "inline" | "docked"
-  onSelect: (kind: PromptEditorKind) => void
+  lastActive?: boolean
 }
