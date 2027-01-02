@@ -48,10 +48,7 @@ function collectAllocated(node) {
     // 如果说是  a + c + e 这种情况就多次递归 BinaryExpression
     case "BinaryExpression":
     case "LogicalExpression":
-      return [
-        ...collectAllocated(node.left),
-        ...collectAllocated(node.right),
-      ]
+      return [...collectAllocated(node.left), ...collectAllocated(node.right)]
     // AssignmentExpression 表示赋值表达式，例如 b = {}、b = make()、obj.x = [] 等。
     // 下面几个例子都可以理解为 a = xxx 同时赋值了一个 b，所以这里取右边类型判断
     //  - function f(a = (b = {})) {}    // right 是 {}，报错
@@ -76,7 +73,7 @@ function collectAllocated(node) {
     //  - 它是每次调用都会新建的对象，因此报错。
     //  - function f(x = (make(), DEFAULT)) {} // 报 make()（虽然它的结果被丢弃）
     //  - 相当于没有提供参数 x 的时候，默认调用一次函数 make，然后默认赋值 DEFAULT 给 x
-    //  - function f(x = (a = 1, b = 2, a + b)) {} 
+    //  - function f(x = (a = 1, b = 2, a + b)) {}
     //  - 这里三项都是赋值表达式或二元表达式（BinaryExpression），没有对象字面量、函数调用等；规则递归检查每一部分后都返回空，因此放行。
     //  - 前置条件是 a、b 在作用域里已声明（通常是外层变量）。
     case "SequenceExpression":
@@ -102,7 +99,7 @@ function collectAllocated(node) {
     //  - 正则字面量 /abc/ 每次求值都会创建一个新的 RegExp 对象，所以 node.regex 为真时返回该节点并报错。
     case "Literal":
       return node.regex ? [node] : []
-    // 匹配到的类型都是“默认值每次求值都会产生新引用”的表达式类型，因此被报告；否则放行。 
+    // 匹配到的类型都是“默认值每次求值都会产生新引用”的表达式类型，因此被报告；否则放行。
     default:
       return ALLOCATED_KINDS[node.type] ? [node] : []
   }
@@ -129,9 +126,7 @@ function collectAssignmentPatterns(pattern) {
     case "ObjectPattern":
       return pattern.properties.flatMap((property) =>
         collectAssignmentPatterns(
-          property.type === "RestElement"
-            ? property.argument
-            : property.value
+          property.type === "RestElement" ? property.argument : property.value
         )
       )
     // 当形参节点本身是对象解构 [ ... ]，将数组每一个项拍平递归
@@ -186,7 +181,7 @@ const rule = {
   },
   create(context) {
     // sourceCode 用于通过 node，例如 pattern.right 捕获具体代码
-    // allow 将业务提交过来的正则转换成允许的代码段，例如 `["^Object\\.freeze\\("]` 允许所有 Object.freeze( 开头的代码段 
+    // allow 将业务提交过来的正则转换成允许的代码段，例如 `["^Object\\.freeze\\("]` 允许所有 Object.freeze( 开头的代码段
     const sourceCode = context.sourceCode
     const allow = (context.options[0]?.allow ?? []).map(
       (pattern) => new RegExp(pattern)
